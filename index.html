@@ -97,6 +97,11 @@ h2 span{font-size:15px;color:var(--mute);font-weight:600}
 .per b{flex:1;text-align:center;font-size:17px}
 .per .btn{width:46px;padding:0}
 .filt{display:grid;grid-template-columns:minmax(0,1fr) 9.5em;gap:8px;margin-top:10px}
+.filt .wide{grid-column:1/-1}
+.fx{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;background:var(--soft);border-radius:12px;padding:10px 12px;font-size:15px;font-weight:600}
+.fx input{width:7em;min-height:40px}
+.pnote{background:var(--soft);border-radius:12px;padding:10px 12px;font-size:14px;margin-top:8px}
+.bars .b small{display:block;color:var(--mute);font-size:12px;font-weight:500;line-height:1.2}
 .tot{display:flex;gap:16px;flex-wrap:wrap;font-size:15px;margin-top:10px;color:var(--mute)}
 .tot b{color:var(--ink)}
 .kp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:2px solid var(--ink);margin-top:12px}
@@ -218,10 +223,10 @@ nav .fab svg{width:28px;height:28px}
       <a class="btn ghost" href="#split"><svg><use href="#i-users"/></svg>หารบิล</a>
     </div>
     <form class="quick" id="quick" autocomplete="off">
-      <input id="qText" placeholder="จดด่วน เช่น กาแฟ 45 · +500 ขายของ" aria-label="จดด่วน" enterkeyhint="done">
+      <input id="qText" placeholder="จดด่วน เช่น กาแฟ 45 กสิกร · shopee 299" aria-label="จดด่วน" enterkeyhint="done">
       <button class="btn" type="submit">เพิ่ม</button>
     </form>
-    <p class="hint">พิมพ์ชื่อ + ยอด แล้วกดเพิ่ม · ขึ้นต้นด้วย + เป็นรายรับ · แอพเดาหมวดให้ · กดไมค์บนคีย์บอร์ดเพื่อพูดแทนพิมพ์ได้</p>
+    <p class="hint">พิมพ์ชื่อ + ยอด แล้วกดเพิ่ม · ขึ้นต้นด้วย + เป็นรายรับ · แอพเดาหมวดให้ · ต่อท้ายด้วย เงินสด / กสิกร / scb / ttb / บัตรเครดิต / shopee / lazada / alipay เพื่อระบุว่าจ่ายด้วยอะไร · กดไมค์บนคีย์บอร์ดเพื่อพูดแทนพิมพ์ได้</p>
     <div class="chips" id="favs" hidden></div>
     <h2>รายการวันนี้ <span class="num" id="tSum"></span></h2>
     <div id="tList"></div>
@@ -230,7 +235,7 @@ nav .fab svg{width:28px;height:28px}
 
 <section id="v-history" class="pad" hidden>
   <div class="per"><button class="btn ghost" type="button" id="hPrev" aria-label="รอบก่อนหน้า">‹</button><b id="hPer"></b><button class="btn ghost" type="button" id="hNext" aria-label="รอบถัดไป">›</button></div>
-  <div class="filt"><input id="hQ" type="search" placeholder="ค้นหาร้าน / รายการ" aria-label="ค้นหา"><select id="hCat" aria-label="หมวด"></select></div>
+  <div class="filt"><input id="hQ" type="search" placeholder="ค้นหาร้าน / รายการ" aria-label="ค้นหา"><select id="hCat" aria-label="หมวด"></select><select id="hPay" aria-label="จ่ายด้วย" class="wide"></select></div>
   <div class="tot" id="hTot"></div>
   <div id="hList"></div>
 </section>
@@ -243,6 +248,9 @@ nav .fab svg{width:28px;height:28px}
   <div class="leg"><span><i style="background:var(--emt)"></i>อยู่ในงบ</span><span><i style="background:var(--pkt)"></i>เกินงบ</span><span>ตัวเลข = ยอดใช้วันนั้น (ไม่รวมบิล)</span></div>
   <h2>แยกตามหมวด</h2>
   <div class="bars" id="cBars"></div>
+  <h2>จ่ายด้วยอะไร</h2>
+  <div class="bars" id="pBars"></div>
+  <div id="pNote"></div>
   <h2>ก้อนใหญ่สุด</h2>
   <div id="topList"></div>
   <div class="row2"><button class="btn ghost" type="button" id="bCsv">ดาวน์โหลด CSV</button><button class="btn ghost" type="button" id="bCopy">คัดลอกสรุป</button></div>
@@ -297,6 +305,7 @@ nav .fab svg{width:28px;height:28px}
       <div id="bills"></div>
       <button class="btn ghost" type="button" id="addBill">+ เพิ่มค่าประจำ</button></div>
     <label>เป้าออมต่อเดือน (บาท)<input id="pSave" type="number" inputmode="numeric" min="0" step="100"></label>
+    <label>จ่ายด้วยอะไรบ่อยที่สุด (ตั้งเป็นค่าเริ่มต้นตอนจด)<select id="pDefPay"></select></label>
     <div class="calcbox" id="calc"></div>
     <button class="btn em" type="submit">บันทึกแผน</button>
   </form>
@@ -344,7 +353,8 @@ nav .fab svg{width:28px;height:28px}
     <div class="cats" id="fCats"></div>
     <div class="fg" style="margin-top:12px">
       <label>ร้าน / รายการ<input id="fNote" placeholder="เช่น ข้าวมันไก่ ตลาดเช้า"></label>
-      <div class="two"><label>วันที่<input id="fDate" type="date" required></label><label>จ่ายด้วย<select id="fPay"><option value="cash">เงินสด</option><option value="transfer">โอน / QR</option><option value="card">บัตร</option></select></label></div>
+      <div class="two"><label>วันที่<input id="fDate" type="date" required></label><label>จ่ายด้วย<select id="fPay"></select></label></div>
+      <div class="fx" id="fFx" hidden><span id="fFxC"></span><span>× อัตรา</span><input id="fFxR" type="number" inputmode="decimal" min="0" step="0.0001" placeholder="เช่น 4.8" aria-label="อัตราแลกเปลี่ยนเป็นบาท"><span>= <b id="fFxT">฿0</b></span></div>
       <div class="photo" id="fPhoto" hidden><img id="fImg" alt="รูปใบเสร็จ"><div><div class="st" id="fSt"></div><div class="hint" id="fItems"></div></div></div>
       <div class="two"><button class="btn ghost" type="button" id="fCam"><svg><use href="#i-cam"/></svg>ถ่ายรูป</button><button class="btn ghost" type="button" id="fPic"><svg><use href="#i-img"/></svg>แนบรูป</button></div>
       <button class="btn em" type="submit" id="fSave" style="min-height:52px;font-size:17px">บันทึก</button>
@@ -365,7 +375,16 @@ nav .fab svg{width:28px;height:28px}
 const EXP=[['food','อาหาร','#00a86b'],['drink','เครื่องดื่ม','#7fd8b0'],['transport','เดินทาง','#3b82f6'],['shopping','ช้อปปิ้ง','#ff8fab'],['home','ของใช้','#f4b740'],['bill','บิล/ประจำ','#8b8f94'],['health','สุขภาพ','#e4572e'],['fun','บันเทิง','#b48cf2'],['other','อื่นๆ','#c9cfcc']];
 const INC=[['salary','เงินเดือน','#00a86b'],['extra','รายได้เสริม','#7fd8b0'],['gift','ได้รับ/คืนเงิน','#f4b740'],['iother','อื่นๆ','#c9cfcc']];
 const CAT=Object.fromEntries([...EXP,...INC].map(c=>[c[0],c]));
-const PAY={cash:'เงินสด',transfer:'โอน/QR',card:'บัตร'};
+/* วิธีจ่ายแบบคนไทย: [key, ชื่อเต็ม, ชื่อสั้น, กลุ่ม] */
+const PAYS=[['cash','เงินสด','เงินสด','cash'],
+ ['kbank','กสิกรไทย (K PLUS)','กสิกร','bank'],['scb','ไทยพาณิชย์ (SCB EASY)','SCB','bank'],['ttb','ทีทีบี (ttb touch)','ttb','bank'],['ktb','กรุงไทย (NEXT / เป๋าตัง)','กรุงไทย','bank'],['bbl','กรุงเทพ (Bualuang)','กรุงเทพ','bank'],['bay','กรุงศรี (KMA)','กรุงศรี','bank'],['gsb','ออมสิน (MyMo)','ออมสิน','bank'],['transfer','ธนาคารอื่น / พร้อมเพย์','โอน/พร้อมเพย์','bank'],
+ ['card','บัตรเครดิต','บัตรเครดิต','card'],
+ ['shopee','Shopee (ShopeePay / SPayLater)','Shopee','shopee'],['lazada','Lazada (LazPay)','Lazada','lazada'],['truemoney','TrueMoney Wallet','TrueMoney','truemoney'],['alipay','Alipay','Alipay','alipay']];
+const PAY=Object.fromEntries(PAYS.map(p=>[p[0],p[2]])),PAYG=Object.fromEntries(PAYS.map(p=>[p[0],p[3]]));
+const PGRP=[['cash','เงินสด','#00a86b'],['bank','แอพธนาคาร','#3b82f6'],['card','บัตรเครดิต','#b48cf2'],['shopee','Shopee','#ee4d2d'],['lazada','Lazada','#f5317f'],['truemoney','TrueMoney','#f4b740'],['alipay','Alipay','#22c3e6']];
+const payOpts=()=>'<option value="cash">เงินสด</option><optgroup label="แอพธนาคาร">'+PAYS.filter(p=>p[3]==='bank').map(p=>`<option value="${p[0]}">${p[1]}</option>`).join('')+'</optgroup><option value="card">บัตรเครดิต</option><optgroup label="ช้อปออนไลน์ / วอลเล็ต">'+PAYS.filter(p=>!['cash','bank','card'].includes(p[3])).map(p=>`<option value="${p[0]}">${p[1]}</option>`).join('')+'</optgroup>';
+const PKW=[['shopee',/shopee|ช้อปปี้|ช็อปปี้|spaylater/i],['lazada',/lazada|ลาซาด้า/i],['alipay',/alipay|อาลีเพย์|支付宝/i],['truemoney',/truemoney|ทรูมันนี่|ทรูวอลเล็ต|ทรูมันนี/i],['card',/บัตรเครดิต|รูดบัตร|\bcredit\b/i],['kbank',/กสิกร|kbank|k ?plus/i],['scb',/ไทยพาณิชย์|\bscb\b/i],['ttb',/\bttb\b|ทีทีบี|ทหารไทย/i],['ktb',/กรุงไทย|\bktb\b|เป๋าตัง/i],['bbl',/ธ\.?กรุงเทพ|ธนาคารกรุงเทพ|\bbbl\b|บัวหลวง/i],['bay',/กรุงศรี|krungsri|\bkma\b/i],['gsb',/ออมสิน|\bgsb\b|mymo/i],['transfer',/พร้อมเพย์|promptpay|โอนจ่าย|สแกนจ่าย/i],['cash',/เงินสด|\bcash\b/i]];
+const defPay=()=>PAY[S.defPay]?S.defPay:'cash';
 const PRICE={'claude-opus-5-5':[4,20],'claude-haiku-5-5':[0.1,0.5]};
 const KW=[['bill',/ค่าไฟ|ค่าน้ำ|ค่าเน็ต|ค่าโทร|ค่าเช่า|ผ่อน|ประกัน|netflix|spotify|youtube|icloud|ค่าส่วนกลาง/i],['food',/ข้าว|ก๋วยเตี๋ยว|อาหาร|หมู|ไก่|ส้มตำ|ขนม|มื้อ|บุฟ|ชาบู|pizza|kfc|mk|grabfood|lineman|foodpanda|ราเมง|ซูชิ|ผัด|แกง|โจ๊ก/i],['transport',/น้ำมัน|รถ|bts|mrt|แท็กซี่|taxi|grab|bolt|วิน|ทางด่วน|ที่จอด|เรือ|ตั๋ว/i],['drink',/กาแฟ|ชา|น้ำ|นม|cafe|คาเฟ่|amazon|starbucks|โกโก้|เบียร์|สมูทตี้/i],['health',/ยา|หมอ|คลินิก|โรงพยาบาล|ฟิตเนส|วิตามิน|ทำฟัน/i],['fun',/หนัง|เกม|คอนเสิร์ต|เที่ยว|ปาร์ตี้|คาราโอเกะ|steam/i],['shopping',/เสื้อ|รองเท้า|shopee|lazada|ช้อป|กระเป๋า|เครื่องสำอาง|tiktok/i],['home',/7-?11|เซเว่น|ของใช้|lotus|โลตัส|big ?c|บิ๊กซี|makro|แม็คโคร|ทิชชู่|ผงซักฟอก|สบู่|แชมพู/i]];
 const $=id=>document.getElementById(id);
@@ -442,8 +461,8 @@ function renderToday(){
 }
 function renderHistory(){
   const P=period(today(),offH);$('hPer').textContent=thDate(P.start)+' – '+thDate(P.end)+' '+(pd(P.end).getFullYear()+543);$('hNext').disabled=offH>=0;
-  const q=$('hQ').value.trim().toLowerCase(),cf=$('hCat').value;
-  const list=sortT(txs.filter(t=>t.date>=P.start&&t.date<=P.end&&(!cf||(cf==='_inc'?t.type==='inc':cf==='_exp'?t.type==='exp':t.cat===cf))&&(!q||(t.note||'').toLowerCase().includes(q)||((CAT[t.cat]||[])[1]||'').includes(q))));
+  const q=$('hQ').value.trim().toLowerCase(),cf=$('hCat').value,pf=$('hPay').value;
+  const list=sortT(txs.filter(t=>t.date>=P.start&&t.date<=P.end&&(!cf||(cf==='_inc'?t.type==='inc':cf==='_exp'?t.type==='exp':t.cat===cf))&&(!pf||(pf.startsWith('g:')?(PAYG[t.pay]||'cash')===pf.slice(2):(t.pay||'cash')===pf))&&(!q||(t.note||'').toLowerCase().includes(q)||((CAT[t.cat]||[])[1]||'').includes(q))));
   const exp=list.filter(t=>t.type==='exp').reduce((a,t)=>a+(+t.amount||0),0),inc=list.filter(t=>t.type==='inc').reduce((a,t)=>a+(+t.amount||0),0);
   $('hTot').innerHTML=`<span>${list.length} รายการ</span><span>จ่าย <b class="num">${esc(m2(exp))}</b></span><span>รับ <b class="num">${esc(m2(inc))}</b></span>`;
   if(!list.length){$('hList').innerHTML='<div class="empty"><b>ไม่มีรายการ</b>ลองเปลี่ยนรอบหรือคำค้นหา</div>';return}
@@ -452,6 +471,7 @@ function renderHistory(){
   $('hList').innerHTML=h;fillImgs($('hList'));
 }
 function periodStats(P){const L=txs.filter(t=>t.date>=P.start&&t.date<=P.end);const exp=L.filter(t=>t.type==='exp').reduce((a,t)=>a+(+t.amount||0),0),inc=L.filter(t=>t.type==='inc').reduce((a,t)=>a+(+t.amount||0),0);const el=Math.max(1,Math.min(diff(P.start,today())+1,diff(P.start,P.end)+1));const dExp=L.filter(daily).reduce((a,t)=>a+(+t.amount||0),0);return{L,exp,inc,el,dExp}}
+function payStats(L){const g={},sub={};L.filter(t=>t.type==='exp').forEach(t=>{const k=PAY[t.pay]?t.pay:'cash',a=+t.amount||0;sub[k]=(sub[k]||0)+a;g[PAYG[k]]=(g[PAYG[k]]||0)+a});return{g,sub}}
 function renderSummary(){
   const P=period(today(),offS);$('sPer').textContent=thDate(P.start)+' – '+thDate(P.end)+' '+(pd(P.end).getFullYear()+543);$('sNext').disabled=offS>=0;
   const{L,exp,inc,el,dExp}=periodStats(P);
@@ -465,11 +485,19 @@ function renderSummary(){
   $('cal').innerHTML=c;
   const by={};L.filter(t=>t.type==='exp').forEach(t=>by[t.cat]=(by[t.cat]||0)+(+t.amount||0));const mx=Math.max(1,...Object.values(by));
   $('cBars').innerHTML=Object.keys(by).length?EXP.filter(x=>by[x[0]]).sort((a,b)=>by[b[0]]-by[a[0]]).map(x=>`<div class="b"><span>${x[1]}</span><span class="t"><i style="width:${(by[x[0]]/mx*100).toFixed(1)}%;background:${x[2]}"></i></span><span class="num">${esc(money(by[x[0]]))}</span></div>`).join(''):'<div class="empty"><b>ยังไม่มีรายจ่ายในรอบนี้</b></div>';
+  const{g,sub}=payStats(L),gm=Math.max(1,...Object.values(g));
+  $('pBars').innerHTML=Object.keys(g).length?PGRP.filter(x=>g[x[0]]).sort((a,b)=>g[b[0]]-g[a[0]]).map(x=>{const det=x[0]==='bank'?Object.entries(sub).filter(([k])=>PAYG[k]==='bank').sort((a,b)=>b[1]-a[1]).map(([k,v])=>PAY[k]+' '+money(v)).join(' · '):'';
+    return `<div class="b"><span>${x[1]}${det?`<small>${esc(det)}</small>`:''}</span><span class="t"><i style="width:${(g[x[0]]/gm*100).toFixed(1)}%;background:${x[2]}"></i></span><span class="num">${esc(money(g[x[0]]))}</span></div>`}).join(''):'<div class="empty"><b>ยังไม่มีรายจ่ายในรอบนี้</b></div>';
+  const notes=[];
+  if(g.card)notes.push(`<b>บัตรเครดิต</b> รูดรอบนี้<b class="num">${esc(m2(g.card))}</b> · นับในงบแล้ว แต่ต้องกันเงินไว้จ่ายบิลบัตรตอนสิ้นรอบ จ่ายเต็มจำนวนจะไม่เสียดอกเบี้ย`);
+  if(sub.shopee||sub.lazada)notes.push(`<b>ช้อปออนไลน์</b> รอบนี้ <b class="num">${esc(m2((sub.shopee||0)+(sub.lazada||0)))}</b> · ถ้าใช้ SPayLater หรือ LazPayLater อย่าลืมยอดที่ต้องผ่อนเดือนหน้า`);
+  if(g.alipay)notes.push(`<b>Alipay</b> รอบนี้ <b class="num">${esc(m2(g.alipay))}</b> · ยอดในแอพเป็นเงินบาทตามอัตราที่คุณใส่ ยอดเรียกเก็บจริงอาจต่างเล็กน้อย`);
+  $('pNote').innerHTML=notes.map(n=>`<div class="pnote">${n}</div>`).join('');
   const top=L.filter(t=>t.type==='exp').sort((a,b)=>b.amount-a.amount).slice(0,5);
   $('topList').innerHTML=top.map(row).join('');fillImgs($('topList'));
 }
 function renderPlan(){
-  $('pMonthly').value=S.monthly||'';$('pDaily').value=S.daily||'';$('pSave').value=S.save||'';$('pStart').value=String(S.start||1);
+  $('pMonthly').value=S.monthly||'';$('pDaily').value=S.daily||'';$('pSave').value=S.save||'';$('pStart').value=String(S.start||1);$('pDefPay').value=defPay();
   document.querySelectorAll('input[name=pMode]').forEach(x=>x.checked=x.value===(S.mode||'auto'));
   drawBills(S.bills||[]);planCalc();
   $('kModel').value=S.model||'claude-opus-5-5';$('kKey').value=apiKey;$('kDel').hidden=!apiKey;
@@ -477,7 +505,7 @@ function renderPlan(){
   $('kCost').textContent=S.apiSpent?'ค่าอ่านใบเสร็จที่ใช้ไปแล้วจากแอพนี้ ประมาณ $'+S.apiSpent.toFixed(3):'';
 }
 function drawBills(b){$('bills').innerHTML=b.map((x,i)=>`<div class="bill"><input data-k="name" data-i="${i}" value="${esc(x.name)}" placeholder="เช่น ค่าเช่าห้อง" aria-label="ชื่อค่าประจำ"><input data-k="amount" data-i="${i}" type="number" inputmode="numeric" min="0" value="${esc(x.amount||'')}" placeholder="บาท" aria-label="ยอด"><button class="btn ghost" type="button" data-rm="${i}" aria-label="ลบ">✕</button></div>`).join('')}
-function readPlan(){const b=[...$('bills').querySelectorAll('.bill')].map(r=>({name:r.querySelector('[data-k=name]').value.trim(),amount:Number(r.querySelector('[data-k=amount]').value)||0}));return{monthly:Number($('pMonthly').value)||0,mode:(document.querySelector('input[name=pMode]:checked')||{}).value||'auto',daily:Number($('pDaily').value)||0,start:Number($('pStart').value)||1,bills:b,save:Number($('pSave').value)||0}}
+function readPlan(){const b=[...$('bills').querySelectorAll('.bill')].map(r=>({name:r.querySelector('[data-k=name]').value.trim(),amount:Number(r.querySelector('[data-k=amount]').value)||0}));return{monthly:Number($('pMonthly').value)||0,mode:(document.querySelector('input[name=pMode]:checked')||{}).value||'auto',daily:Number($('pDaily').value)||0,start:Number($('pStart').value)||1,bills:b,save:Number($('pSave').value)||0,defPay:$('pDefPay').value||'cash'}}
 function planCalc(){
   const p=readPlan();$('pDailyL').hidden=p.mode!=='fixed';
   const old=S;S={...S,...p};const P=period(today());const days=diff(P.start,P.end)+1;const sp=spendable(),bs=billSum();S=old;
@@ -506,13 +534,20 @@ async function openSheet(t,pre){
   editing=t||null;const v=t||pre||{};$('shT').textContent=t?'แก้ไขรายการ':'เพิ่มรายการ';
   const type=v.type||'exp';document.querySelectorAll('input[name=fType]').forEach(x=>x.checked=x.value===type);
   catChips(type,v.cat||(type==='inc'?'salary':'food'));
-  $('fAmt').value=v.amount??'';$('fNote').value=v.note||'';$('fDate').value=v.date||today();$('fPay').value=v.pay||'cash';
+  $('fAmt').value=v.amount??'';$('fNote').value=v.note||'';$('fDate').value=v.date||today();$('fPay').value=PAY[v.pay]?v.pay:defPay();fxClear();
   $('fDel').hidden=!t;$('fDelC').hidden=true;$('fPhoto').hidden=true;
   const hasBill=!!(t&&t.billId&&bills.some(b=>b.id===t.billId));$('fBill').hidden=!hasBill;if(hasBill)$('fBill').onclick=()=>{closeSheet();openBill(t.billId)};$('fSt').textContent='';$('fSt').className='st';$('fItems').textContent='';
+  if(t&&t.fx&&t.fx.orig>0){fxShow(t.fx.cur,t.fx.orig);$('fFxR').value=t.fx.rate||'';fxApply()}
   $('scrim').hidden=false;document.body.style.overflow='hidden';
   if(t&&t.imgId){const u=await imgUrl(t.imgId);if(u&&editing===t){$('fImg').src=u;$('fPhoto').hidden=false}}
   if(!t&&!pre)setTimeout(()=>$('fAmt').focus(),60);
 }
+/* foreign currency (e.g. Alipay in China): amount = original × rate, rate remembered per currency */
+let fx=null;
+function fxClear(){fx=null;$('fFx').hidden=true}
+function fxShow(cur,orig){const sym={CNY:'¥',JPY:'¥',USD:'$',EUR:'€',KRW:'₩',HKD:'HK$',SGD:'S$',GBP:'£'}[cur]||cur+' ';fx={cur,orig};$('fFxC').textContent=sym+orig.toLocaleString('th-TH',{maximumFractionDigits:2});const r=(S.fx||{})[cur];$('fFxR').value=r||'';$('fFx').hidden=false;fxApply()}
+function fxApply(){if(!fx)return;const r=Number($('fFxR').value);const v=r>0?Math.round(fx.orig*r*100)/100:0;$('fFxT').textContent=r>0?m2(v):'ใส่อัตรา';if(r>0)$('fAmt').value=v}
+$('fFxR').addEventListener('input',fxApply);
 function closeSheet(){$('scrim').hidden=true;document.body.style.overflow='';editing=null;pending=null}
 $('shX').onclick=closeSheet;
 $('scrim').addEventListener('click',e=>{if(e.target===$('scrim'))closeSheet()});
@@ -528,6 +563,8 @@ $('tf').addEventListener('submit',async e=>{
     const d={type:document.querySelector('input[name=fType]:checked').value,amount:amt,cat:(document.querySelector('input[name=fCat]:checked')||{}).value||'other',note:$('fNote').value.trim().slice(0,120),date:$('fDate').value||today(),pay:$('fPay').value,createdAt:editing?.createdAt||Date.now()};
     if(pending){const iid='i'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);try{if(idbOk){await store('img','readwrite',s=>s.put(pending.blob,iid));urls[iid]=pending.local;d.imgId=iid}}catch(_){toast('เก็บรูปไม่ได้ (พื้นที่เต็ม?) · บันทึกแค่ยอด')}if(editing?.imgId&&d.imgId)store('img','readwrite',s=>s.delete(editing.imgId)).catch(()=>{})}
     else if(editing?.imgId)d.imgId=editing.imgId;
+    if(fx&&Number($('fFxR').value)>0){const r=Number($('fFxR').value);d.fx={cur:fx.cur,orig:fx.orig,rate:r};S.fx={...(S.fx||{}),[fx.cur]:r};if(idbOk)kvSet('settings',S).catch(()=>{})}
+    else if(editing?.fx)d.fx=editing.fx;
     await put(editing?editing.id:newId(),d);
     toast(editing?'แก้ไขแล้ว':'บันทึกแล้ว '+m2(amt));closeSheet();
   }catch(err){toast('บันทึกไม่สำเร็จ ลองอีกครั้ง')}finally{b.disabled=false}
@@ -546,7 +583,7 @@ document.addEventListener('click',e=>{const it=e.target.closest('.it');if(!it)re
 /* ---------- photo + Claude API ---------- */
 async function shrink(file){const url=URL.createObjectURL(file);try{const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=url});const k=Math.min(1,1280/Math.max(img.naturalWidth,img.naturalHeight));const c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);return await new Promise(ok=>c.toBlob(b=>ok(b||file),'image/jpeg',.82))}catch(_){return file}finally{URL.revokeObjectURL(url)}}
 const b64=blob=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=()=>no(r.error);r.readAsDataURL(blob)});
-const SCHEMA={type:'object',additionalProperties:false,required:['is_receipt','merchant','date','total','currency','type','category','pay','items','confidence'],properties:{is_receipt:{type:'boolean'},merchant:{type:'string'},date:{type:'string'},total:{type:'number'},currency:{type:'string'},type:{type:'string',enum:['exp','inc']},category:{type:'string',enum:EXP.map(c=>c[0])},pay:{type:'string',enum:['cash','transfer','card','unknown']},items:{type:'string'},confidence:{type:'string',enum:['high','low']}}};
+const SCHEMA={type:'object',additionalProperties:false,required:['is_receipt','merchant','date','total','currency','type','category','pay','items','confidence'],properties:{is_receipt:{type:'boolean'},merchant:{type:'string'},date:{type:'string'},total:{type:'number'},currency:{type:'string'},type:{type:'string',enum:['exp','inc']},category:{type:'string',enum:EXP.map(c=>c[0])},pay:{type:'string',enum:[...PAYS.map(p=>p[0]),'unknown']},items:{type:'string'},confidence:{type:'string',enum:['high','low']}}};
 class ApiErr extends Error{constructor(msg){super(msg)}}
 async function callClaude(content,maxTokens,format){
   const model=S.model||'claude-opus-5-5',opus=model==='claude-opus-5-5';
@@ -573,7 +610,10 @@ async function readSlip(blob){
   if(!apiKey){st.textContent='ยังไม่ได้ใส่ API key (แท็บ แผน) · กรอกยอดเองได้เลย';return}
   if(!navigator.onLine){st.textContent='ออฟไลน์อยู่ · กรอกยอดเองได้เลย';return}
   st.textContent='Claude กำลังอ่านใบเสร็จ…';
-  const prompt='You read one photo for a personal daily expense log kept by someone in Thailand. Today is '+today()+'. The photo is a shop receipt, a bill, or a bank-app transfer slip (Thai e-slip, PromptPay, K PLUS, SCB EASY and similar). Fill every field: merchant = shop or payee name as printed, short (Thai or English); date = YYYY-MM-DD, converting Thai Buddhist-era years (2569 = 2026), or "" if not shown; total = the final amount actually paid (after discount and VAT, not the subtotal); currency = ISO code such as THB; type = "inc" only if the slip shows money received by the phone owner, otherwise "exp"; category = best fit; pay = cash, transfer (bank slip/QR), card, or unknown; items = very short Thai summary of what was bought, at most 50 characters; confidence = "low" if any number was hard to read. If the image is not a receipt or slip, set is_receipt false and total 0.';
+  const prompt='You read one photo or screenshot for a personal daily expense log kept by someone in Thailand. Today is '+today()+'. It can be: a shop receipt or bill; a Thai bank-app transfer or QR-payment slip (e-slip); a credit-card charge slip; a Shopee or Lazada order screenshot; a TrueMoney Wallet slip; or an Alipay payment record (often in Chinese, paid abroad). Fill every field.\n'
+   +'merchant = shop, payee or online-shop name as printed, short (Thai or English). date = YYYY-MM-DD, converting Thai Buddhist-era years (2569 = 2026), or "" if not shown. total = the final amount actually paid: after discounts, vouchers, coins and VAT, including shipping for online orders; not the subtotal. currency = ISO code of that amount (THB, CNY, ...). type = "inc" only if the slip shows money received by the phone owner (incoming transfer, refund), otherwise "exp". category = best fit (online shopping orders are usually "shopping" unless clearly food or household).\n'
+   +'pay = how it was paid, judged from the app branding, logo, colours and wording: kbank = K PLUS / KBank (green); scb = SCB EASY / Siam Commercial (purple); ttb = ttb touch / TMBThanachart (blue-orange); ktb = Krungthai NEXT or Pao Tang (light blue); bbl = Bualuang mBanking / Bangkok Bank (dark blue); bay = KMA / Krungsri (yellow); gsb = MyMo / GSB (pink); transfer = any other bank or a PromptPay slip whose bank is unclear; card = credit-card slip (VISA, Mastercard, JCB, masked card number, "SALE"); shopee = Shopee order, ShopeePay or SPayLater; lazada = Lazada order or LazPay; truemoney = TrueMoney Wallet; alipay = Alipay; cash = a shop receipt that shows cash or change; unknown = cannot tell. For a bank slip, use the bank of the sending app, not the receiving bank.\n'
+   +'items = very short Thai summary of what was bought, at most 50 characters. confidence = "low" if any number was hard to read. If the image is not a receipt, slip or order, set is_receipt false and total 0.';
   try{
     const{data,cost}=await callClaude([{type:'image',source:{type:'base64',media_type:'image/jpeg',data:await b64(blob)}},{type:'text',text:prompt}],4000,SCHEMA);
     if(data.stop_reason==='refusal'){st.className='st err';st.textContent='Claude อ่านรูปนี้ไม่ได้ · กรอกเองได้เลย';return}
@@ -583,13 +623,13 @@ async function readSlip(blob){
     if(!pending||pending.blob!==blob)return;
     const ty=v.type==='inc'?'inc':'exp';document.querySelectorAll('input[name=fType]').forEach(x=>x.checked=x.value===ty);
     catChips(ty,ty==='inc'?'iother':(CAT[v.category]?v.category:'other'));
-    $('fAmt').value=Number(v.total);
+    const cur=String(v.currency||'THB').toUpperCase().slice(0,3);
+    if(cur==='THB'){fxClear();$('fAmt').value=Number(v.total)}else{$('fAmt').value='';fxShow(cur,Number(v.total))}
     const nm=[v.merchant,v.items].filter(Boolean).map(String);if(nm.length)$('fNote').value=nm.join(' · ').slice(0,120);
     if(/^\d{4}-\d{2}-\d{2}$/.test(v.date||'')&&v.date<=today())$('fDate').value=v.date;
     if(PAY[v.pay])$('fPay').value=v.pay;
     $('fItems').textContent=(v.items?String(v.items)+' · ':'')+'ค่าอ่าน ≈ $'+cost.toFixed(4);
-    const cur=String(v.currency||'THB').toUpperCase();
-    if(cur!=='THB'){st.className='st err';st.textContent='ยอดเป็น '+cur+' · แปลงเป็นบาทก่อนบันทึก';return}
+    if(cur!=='THB'){st.className='st err';st.textContent=(S.fx||{})[cur]?'ยอดเป็น '+cur+' · แปลงด้วยอัตราที่ใช้ครั้งก่อนแล้ว ตรวจอัตราก่อนบันทึก':'ยอดเป็น '+cur+' · ใส่อัตราแลกเปลี่ยน (1 '+cur+' = กี่บาท) แล้วกดบันทึก';return}
     st.className=v.confidence==='low'?'st err':'st ok';st.textContent=v.confidence==='low'?'อ่านได้แต่ไม่ชัด · ตรวจยอดก่อนบันทึก':'อ่านแล้ว · ตรวจอีกครั้งแล้วกดบันทึก';
   }catch(e){st.className='st err';st.textContent=(e instanceof ApiErr?e.message:'อ่านไม่สำเร็จ')+' · กรอกเองได้เลย'}
 }
@@ -614,16 +654,18 @@ $('lb').addEventListener('click',e=>{if(e.target===$('lb')||e.target.classList.c
 function guess(text){for(const[k,re]of KW)if(re.test(text))return k;return 'other'}
 function parseQuick(s){
   s=s.trim().replace(/,(?=\d{3})/g,'');if(!s)return null;const inc=/^\+/.test(s)||/เงินเดือน|รายรับ|ได้เงิน|ขายของ|โอนเข้า/.test(s);
-  const nums=[...s.matchAll(/\d+(?:\.\d+)?/g)];if(!nums.length)return{note:s.replace(/^\+/,'').trim()};
+  let pay='';for(const[k,re]of PKW){const m=s.match(re);if(m){pay=k;if(!['shopee','lazada','alipay'].includes(k))s=(s.slice(0,m.index)+s.slice(m.index+m[0].length)).replace(/\s*(จ่าย|ด้วย|ผ่าน|โอน)\s*$/,'');break}}
+  const nums=[...s.matchAll(/\d+(?:\.\d+)?/g)];if(!nums.length)return{note:s.replace(/^\+/,'').trim(),pay};
   const n=nums[nums.length-1];const amount=Number(n[0]);
   const note=(s.slice(0,n.index)+s.slice(n.index+n[0].length)).replace(/^\s*\+/,'').replace(/บาท|฿/g,'').replace(/\s+/g,' ').trim();
-  return{type:inc?'inc':'exp',amount,note,cat:inc?(/เงินเดือน/.test(s)?'salary':'extra'):guess(note)};
+  let cat=inc?(/เงินเดือน/.test(s)?'salary':'extra'):guess(note);if(!inc&&cat==='other'&&(pay==='shopee'||pay==='lazada'))cat='shopping';
+  return{type:inc?'inc':'exp',amount,note,cat,pay:pay||defPay()};
 }
 $('quick').addEventListener('submit',async e=>{
   e.preventDefault();const p=parseQuick($('qText').value);if(!p)return;
-  if(!(p.amount>0)){openSheet(null,{note:p.note});return}
-  const d={type:p.type,amount:Math.round(p.amount*100)/100,cat:p.cat,note:p.note,date:today(),pay:'cash',createdAt:Date.now()},id=newId();
-  try{await put(id,d);$('qText').value='';toast((p.type==='inc'?'รับ ':'จด ')+(p.note||CAT[p.cat][1])+' '+m2(d.amount)+' · '+CAT[p.cat][1],'แก้ไข',()=>{const t=txs.find(x=>x.id===id);if(t)openSheet(t)})}catch(_){toast('บันทึกไม่สำเร็จ')}
+  if(!(p.amount>0)){openSheet(null,{note:p.note,pay:p.pay});return}
+  const d={type:p.type,amount:Math.round(p.amount*100)/100,cat:p.cat,note:p.note,date:today(),pay:p.pay,createdAt:Date.now()},id=newId();
+  try{await put(id,d);$('qText').value='';toast((p.type==='inc'?'รับ ':'จด ')+(p.note||CAT[p.cat][1])+' '+m2(d.amount)+' · '+PAY[p.pay],'แก้ไข',()=>{const t=txs.find(x=>x.id===id);if(t)openSheet(t)})}catch(_){toast('บันทึกไม่สำเร็จ')}
 });
 $('favs').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const x=($('favs')._top||[])[b.dataset.i];if(!x)return;const t=x.t,id=newId();
   try{await put(id,{type:'exp',amount:t.amount,cat:t.cat,note:t.note,date:today(),pay:t.pay||'cash',createdAt:Date.now()});toast('จด '+t.note+' '+m2(t.amount),'เลิกทำ',()=>del(id).catch(()=>{}))}catch(_){toast('บันทึกไม่สำเร็จ')}});
@@ -640,7 +682,9 @@ function csv(P){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const L=txs.
 $('bCsv').onclick=()=>{const P=period(today(),offS);saveFile('บัญชี-'+P.start+'.csv',csv(P),'text/csv')};
 $('bCopy').onclick=async()=>{const P=period(today(),offS);const{L,exp,inc,el,dExp}=periodStats(P);const by={};L.filter(t=>t.type==='exp').forEach(t=>by[t.cat]=(by[t.cat]||0)+(+t.amount||0));
   const txt='สรุปบัญชี '+thDate(P.start)+' – '+thDate(P.end)+'\nรายจ่าย '+m2(exp)+'\nรายรับ '+m2(inc)+'\nคงเหลือ '+m2(inc-exp)+'\nเฉลี่ยต่อวัน '+money(dExp/el)+'\n'+EXP.filter(c=>by[c[0]]).map(c=>'· '+c[1]+' '+money(by[c[0]])).join('\n');
-  try{await navigator.clipboard.writeText(txt);toast('คัดลอกแล้ว')}catch(_){toast('คัดลอกไม่ได้')}};
+  const{g}=payStats(L);const pt=PGRP.filter(x=>g[x[0]]).map(x=>'· '+x[1]+' '+money(g[x[0]])).join('\n');
+  const full=txt+(pt?'\nจ่ายด้วย\n'+pt:'');
+  try{await navigator.clipboard.writeText(full);toast('คัดลอกแล้ว')}catch(_){toast('คัดลอกไม่ได้')}};
 $('bBak').onclick=()=>{const{model,apiSpent,...plan}=S;saveFile('บัญชีรายวัน-สำรอง-'+today()+'.json',JSON.stringify({app:'daily-money',version:1,exported:new Date().toISOString(),settings:plan,txs:txs.map(({imgId,...t})=>t),bills:bills.map(({imgId,...b})=>b)},null,1),'application/json')};
 
 /* ---------- import ---------- */
@@ -649,9 +693,9 @@ function hash(s){let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>
 async function importText(name,text){
   let add=[],plan=null;
   if(/\.json$/i.test(name)||/^\s*\{/.test(text)){const o=JSON.parse(text);if(!o||!Array.isArray(o.txs))throw new Error('bad');plan=o.settings||null;
-    add=o.txs.filter(t=>t&&t.id&&t.date&&Number(t.amount)>0).map(t=>({id:String(t.id),type:t.type==='inc'?'inc':'exp',amount:Number(t.amount),cat:CAT[t.cat]?t.cat:'other',note:String(t.note||'').slice(0,120),date:String(t.date).slice(0,10),pay:PAY[t.pay]?t.pay:'cash',createdAt:Number(t.createdAt)||Date.now()}))}
+    add=o.txs.filter(t=>t&&t.id&&t.date&&Number(t.amount)>0).map(t=>({id:String(t.id),type:t.type==='inc'?'inc':'exp',amount:Number(t.amount),cat:CAT[t.cat]?t.cat:'other',note:String(t.note||'').slice(0,120),date:String(t.date).slice(0,10),pay:PAY[t.pay]?t.pay:'cash',createdAt:Number(t.createdAt)||Date.now(),...(t.fx&&t.fx.cur?{fx:t.fx}:{}),...(t.billId?{billId:String(t.billId)}:{})}))}
   else{const rows=parseCSV(text);const h=rows[0]||[];if(h[0]!=='วันที่'||h.length<6)throw new Error('bad');
-    const lab=Object.fromEntries([...EXP,...INC].map(c=>[c[1],c[0]])),pl=Object.fromEntries(Object.entries(PAY).map(([k,v])=>[v,k]));
+    const lab=Object.fromEntries([...EXP,...INC].map(c=>[c[1],c[0]])),pl={'โอน/QR':'transfer','บัตร':'card',...Object.fromEntries(PAYS.flatMap(p=>[[p[1],p[0]],[p[2],p[0]]]))};
     rows.slice(1).forEach((r,i)=>{const amt=Math.abs(Number(r[5]));if(!/^\d{4}-\d{2}-\d{2}$/.test(r[0])||!(amt>0))return;const type=r[1]==='รายรับ'?'inc':'exp';let cat=lab[r[2]]||(type==='inc'?'iother':'other');if((type==='inc')!==INC.some(c=>c[0]===cat))cat=type==='inc'?'iother':'other';
       add.push({id:'c'+hash(r.join('|')+'#'+i),type,amount:amt,cat,note:String(r[3]||'').slice(0,120),date:r[0],pay:pl[r[4]]||'cash',createdAt:Date.now()+i})})}
   let nb=0;if(/^\s*\{/.test(text)){const o=JSON.parse(text);if(Array.isArray(o.bills))for(const b of o.bills){if(!b||!b.id||!Array.isArray(b.people)||!b.people.length||!Array.isArray(b.items))continue;nb++;const i=bills.findIndex(x=>x.id===b.id);const nb={...b,imgId:i>=0?bills[i].imgId:undefined};if(i>=0)bills[i]=nb;else bills.push(nb);if(idbOk)await store('bills','readwrite',s=>s.put(nb))}}
@@ -678,7 +722,9 @@ $('kTest').onclick=async()=>{const k=$('kKey').value.trim();if(!k){$('kSt').clas
 $('kDel').onclick=async()=>{apiKey='';try{if(idbOk)await store('kv','readwrite',s=>s.delete('key'))}catch(_){}renderPlan();toast('ลบ key แล้ว')};
 $('hCat').innerHTML='<option value="">ทุกหมวด</option><option value="_exp">รายจ่ายทั้งหมด</option><option value="_inc">รายรับทั้งหมด</option>'+EXP.map(c=>`<option value="${c[0]}">${c[1]}</option>`).join('');
 $('hPrev').onclick=()=>{offH--;renderHistory()};$('hNext').onclick=()=>{if(offH<0){offH++;renderHistory()}};
-$('hQ').addEventListener('input',renderHistory);$('hCat').addEventListener('change',renderHistory);
+$('hQ').addEventListener('input',renderHistory);$('hCat').addEventListener('change',renderHistory);$('hPay').addEventListener('change',renderHistory);
+$('fPay').innerHTML=payOpts();$('pDefPay').innerHTML=payOpts();
+$('hPay').innerHTML='<option value="">จ่ายด้วย: ทุกช่องทาง</option>'+PGRP.map(g=>`<option value="g:${g[0]}">${g[0]==='bank'?'แอพธนาคาร (ทุกธนาคาร)':g[1]}</option>`).join('')+'<optgroup label="แยกธนาคาร">'+PAYS.filter(p=>p[3]==='bank').map(p=>`<option value="${p[0]}">${p[1]}</option>`).join('')+'</optgroup>';
 $('sPrev').onclick=()=>{offS--;renderSummary()};$('sNext').onclick=()=>{if(offS<0){offS++;renderSummary()}};
 
 /* ---------- split bill ---------- */
@@ -764,7 +810,7 @@ $('spCopy').onclick=async()=>{const c=calc(cur),P=cur.people,pi=Math.max(0,P.fin
   try{await navigator.clipboard.writeText(t);toast('คัดลอกแล้ว · วางในแชทกลุ่มได้เลย')}catch(_){toast('คัดลอกไม่ได้')}};
 $('spMe').onclick=async()=>{const c=calc(cur),me=cur.people[0],amt=c.owe[me.id];if(!(amt>0)){toast('ส่วนของคุณเป็น ฿0');return}
   const old=cur.txId&&txs.find(t=>t.id===cur.txId),id=old?old.id:newId(),b=cur;
-  try{await put(id,{type:'exp',amount:amt,cat:old?old.cat:'food',note:('หารบิล · '+(b.merchant||'กินกับเพื่อน')).slice(0,120),date:b.date||today(),pay:old?old.pay:(b.payer===me.id?'card':'transfer'),createdAt:old?old.createdAt:Date.now(),billId:b.id});b.txId=id;saveBill(b);if(cur===b)drawRes();toast((old?'อัปเดต':'บันทึก')+'ส่วนของคุณ '+m2(amt)+' แล้ว')}catch(_){toast('บันทึกไม่สำเร็จ')}};
+  try{await put(id,{type:'exp',amount:amt,cat:old?old.cat:'food',note:('หารบิล · '+(b.merchant||'กินกับเพื่อน')).slice(0,120),date:b.date||today(),pay:old?old.pay:(b.payer===me.id||PAYG[defPay()]==='bank'?defPay():'transfer'),createdAt:old?old.createdAt:Date.now(),billId:b.id});b.txId=id;saveBill(b);if(cur===b)drawRes();toast((old?'อัปเดต':'บันทึก')+'ส่วนของคุณ '+m2(amt)+' แล้ว')}catch(_){toast('บันทึกไม่สำเร็จ')}};
 $('spDel').onclick=()=>{$('spDelC').hidden=false};
 $('spDelN').onclick=()=>{$('spDelC').hidden=true};
 $('spDelY').onclick=async()=>{const b=cur;if(!b)return;bills=bills.filter(x=>x!==b);try{if(idbOk){await store('bills','readwrite',s=>s.delete(b.id));if(b.imgId&&!bills.some(x=>x.imgId===b.imgId)&&!txs.some(t=>t.imgId===b.imgId))await store('img','readwrite',s=>s.delete(b.imgId))}}catch(_){}cur=null;renderSplit();toast('ลบบิลแล้ว')};
