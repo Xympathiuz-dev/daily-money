@@ -349,6 +349,7 @@ nav .fab svg{width:28px;height:28px}
     <p class="note">ข้อมูลทั้งหมดอยู่ในมือถือเครื่องนี้ ไม่มีใครเห็น และไม่ข้ามไปเครื่องอื่น · ไฟล์สำรองไม่รวมรูปใบเสร็จและ API key · ถ้าล้างข้อมูลเบราว์เซอร์หรือลบแอพ ข้อมูลจะหาย ควรกดสำรองทุกสิ้นเดือน</p>
     <p class="note" id="storeNote"></p>
     <p class="note" id="appV"></p>
+    <button class="btn ghost" type="button" id="bRef"><svg><use href="#i-ref"/></svg>รีเฟรชเป็นเวอร์ชันล่าสุด</button>
   </div>
 </section>
 </div>
@@ -388,7 +389,7 @@ nav .fab svg{width:28px;height:28px}
   <div class="two"><button class="btn em" type="button" id="kdY">บันทึกแล้วอ่านต่อ</button><button class="btn ghost" type="button" id="kdN">ไว้ทีหลัง</button></div>
   <p>ยังไม่มี key? สร้างได้ที่ <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a> · ถ้าเปิดแอพจากไอคอนบนหน้าจอโฮม ต้องใส่ key ในแอพที่เปิดจากไอคอน เพราะเก็บข้อมูลแยกจาก Safari / Chrome</p>
 </div></div>
-<input type="file" id="fileCam"accept="image/*" capture="environment" hidden>
+<input type="file" id="fileCam" accept="image/*" capture="environment" hidden>
 <input type="file" id="filePic" accept="image/*" hidden>
 <input type="file" id="fileImp" accept=".json,.csv,application/json,text/csv" hidden>
 <div id="toast" role="status"><span id="toastT"></span><button type="button" id="toastB" hidden></button></div>
@@ -441,7 +442,7 @@ async function clearKey(){apiKey='';try{localStorage.removeItem('dm-key')}catch(
 async function store(name,mode,fn){const d=await DBP;return new Promise((ok,no)=>{const t=d.transaction(name,mode);const req=fn(t.objectStore(name));t.oncomplete=()=>ok(req&&req.result);t.onerror=()=>no(t.error);t.onabort=()=>no(t.error)})}
 const kvGet=k=>store('kv','readonly',s=>s.get(k));
 const kvSet=(k,v)=>store('kv','readwrite',s=>s.put(v,k));
-const APPV='1.5 · 12 ธ.ค. 2569';
+const APPV='1.6 · 12 ธ.ค. 2569';
 const urls={};
 async function imgUrl(id){if(urls[id])return urls[id];try{const b=await store('img','readonly',s=>s.get(id));if(b)return urls[id]=URL.createObjectURL(b)}catch(_){}return ''}
 async function fillImgs(root){for(const im of (root||document).querySelectorAll('img[data-img]:not([src])')){const u=await imgUrl(im.dataset.img);if(u)im.src=u}}
@@ -922,6 +923,13 @@ setInterval(()=>{const d=today();if(d!==setInterval._d){setInterval._d=d;render(
 /* updates: check for a new version on start and whenever the app comes back to the screen, then switch to it */
 $('appV').textContent='เวอร์ชันแอพ '+APPV;
 try{if(sessionStorage.getItem('dm-upd')){sessionStorage.removeItem('dm-upd');setTimeout(()=>toast('อัปเดตแอพเป็นเวอร์ชันล่าสุดแล้ว'),400)}}catch(_){}
+try{if(sessionStorage.getItem('dm-ref')){sessionStorage.removeItem('dm-ref');setTimeout(()=>toast('รีเฟรชแล้ว · เวอร์ชัน '+APPV),400)}}catch(_){}
+/* "refresh to latest": fetch the newest app files past every cache, then reload */
+$('bRef').onclick=async()=>{const b=$('bRef');if(b.disabled)return;b.disabled=true;b.lastChild.textContent='กำลังโหลดเวอร์ชันล่าสุด…';
+  try{if('serviceWorker' in navigator){const reg=await navigator.serviceWorker.getRegistration();if(reg)await Promise.race([reg.update(),new Promise(r=>setTimeout(r,4000))]).catch(()=>{})}}catch(_){}
+  try{if(window.caches)await Promise.all((await caches.keys()).map(k=>caches.delete(k)))}catch(_){}
+  try{sessionStorage.setItem('dm-ref','1');sessionStorage.removeItem('dm-upd')}catch(_){}
+  location.reload()};
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
   const had=!!navigator.serviceWorker.controller;let done=false;
   const busy=()=>!$('scrim').hidden||!$('kd').hidden||!!cur;
