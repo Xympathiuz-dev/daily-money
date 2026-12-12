@@ -1,10 +1,10 @@
-﻿// Offline support for บัญชีรายวัน. Bump VERSION when any app file changes.
-const VERSION='v5';
+// Offline support for บัญชีรายวัน. Bump VERSION when any app file changes.
+const VERSION='v6'; // 1.6: refresh button
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
