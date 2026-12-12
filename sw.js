@@ -1,5 +1,5 @@
 // Offline support for บัญชีรายวัน. Bump VERSION when any app file changes.
-const VERSION = 'v1';
+const VERSION = 'v2';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 
@@ -20,9 +20,12 @@ self.addEventListener('fetch', e => {
 
   // The page itself: network first so updates arrive, cache when offline
   if (req.mode === 'navigate') {
+    const isApp = /\/(index\.html)?$/.test(url.pathname);
     e.respondWith(fetch(req).then(res => {
-      const copy = res.clone();
-      caches.open(VERSION).then(c => c.put('index.html', copy));
+      if (isApp && res.ok) {
+        const copy = res.clone();
+        caches.open(VERSION).then(c => c.put('index.html', copy));
+      }
       return res;
     }).catch(() => caches.match('index.html')));
     return;
