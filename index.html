@@ -91,6 +91,15 @@ h2 span{font-size:15px;color:var(--mute);font-weight:600}
 .it small{color:var(--mute);font-size:13px}
 .it .a{text-align:right;font-weight:800}
 .it .a.inc{color:var(--em)}
+.iw{display:flex;align-items:center;border-bottom:1px solid var(--line)}
+.iw .it{border-bottom:0;flex:1;min-width:0}
+.ix{flex:none;min-width:40px;height:40px;margin-left:6px;padding:0 8px;border:0;border-radius:10px;background:none;color:var(--mute);display:flex;align-items:center;justify-content:center;cursor:pointer;font:inherit;font-weight:800;font-size:14px}
+.ix svg{width:20px;height:20px}
+.ix:hover{color:var(--red);background:var(--soft)}
+.ix.arm{background:var(--red);color:#fff}
+.kd{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:16px}
+.kd>div{background:var(--bg);width:100%;max-width:440px;border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.kd h3{margin:0;font-size:18px}.kd p{margin:0;color:var(--mute);font-size:14px;line-height:1.5}
 .empty{border:2px dashed var(--line);border-radius:14px;padding:24px 18px;text-align:center;color:var(--mute);margin-top:12px}
 .empty b{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}
 .per{display:flex;align-items:center;gap:8px;margin-top:14px}
@@ -190,7 +199,8 @@ nav .fab svg{width:28px;height:28px}
 <symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
 <symbol id="i-plan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 15h3"/></symbol>
 <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2c2.8.3 5 2.6 5 5.8"/></symbol>
-<symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></symbol>
+<symbol id="i-plus"viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
 </svg>
 
 <div class="app">
@@ -321,6 +331,7 @@ nav .fab svg{width:28px;height:28px}
       <button class="btn ghost" type="button" id="kDel" hidden>ลบ key ออกจากเครื่องนี้</button>
     </form>
     <p class="note">สร้าง key ที่ <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a> แนะนำให้ตั้งวงเงินใช้ต่อเดือนไว้ด้วย · key เก็บอยู่ในเครื่องนี้เท่านั้น และส่งไปที่ api.anthropic.com ตอนอ่านใบเสร็จเท่านั้น · ห้ามให้คนอื่นใช้แอพบนเครื่องนี้ถ้าไม่อยากให้ใช้ key ของคุณ</p>
+    <p class="note"><b>ติดตั้งแอพลงหน้าจอโฮมแล้ว?</b> ให้ใส่ key ในแอพที่เปิดจากไอคอน เพราะ iPhone และ Android เก็บข้อมูลของแอพบนหน้าจอโฮมแยกจาก Safari / Chrome · กด ทดสอบ key แล้วผ่าน แอพจะบันทึก key ให้เลย</p>
     <p class="note" id="kCost"></p>
   </div>
 
@@ -364,7 +375,15 @@ nav .fab svg{width:28px;height:28px}
     </div>
   </form>
 </div></div>
-<input type="file" id="fileCam" accept="image/*" capture="environment" hidden>
+<div class="kd" id="kd" hidden role="dialog" aria-modal="true" aria-labelledby="kdT"><div>
+  <h3 id="kdT">ใส่ Claude API key เพื่อให้อ่านใบเสร็จ</h3>
+  <p>วาง key ที่ขึ้นต้นด้วย <b>sk-ant-</b> ครั้งเดียว แอพจะจำไว้ในเครื่องนี้ แล้วอ่านรูปนี้ต่อให้ทันที</p>
+  <input id="kdK" type="password" placeholder="sk-ant-…" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Claude API key">
+  <div class="st" id="kdSt"></div>
+  <div class="two"><button class="btn em" type="button" id="kdY">บันทึกแล้วอ่านต่อ</button><button class="btn ghost" type="button" id="kdN">ไว้ทีหลัง</button></div>
+  <p>ยังไม่มี key? สร้างได้ที่ <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a> · ถ้าเปิดแอพจากไอคอนบนหน้าจอโฮม ต้องใส่ key ในแอพที่เปิดจากไอคอน เพราะเก็บข้อมูลแยกจาก Safari / Chrome</p>
+</div></div>
+<input type="file" id="fileCam"accept="image/*" capture="environment" hidden>
 <input type="file" id="filePic" accept="image/*" hidden>
 <input type="file" id="fileImp" accept=".json,.csv,application/json,text/csv" hidden>
 <div id="toast" role="status"><span id="toastT"></span><button type="button" id="toastB" hidden></button></div>
@@ -407,7 +426,13 @@ let txs=[],S={monthly:0,mode:'auto',daily:0,start:1,bills:[],save:0,model:'claud
 let editing=null,pending=null,offH=0,offS=0,lastDel=null,idbOk=true,bills=[],cur=null,fileFor='tx';
 
 /* ---------- local storage (IndexedDB) ---------- */
-const DBP=new Promise((ok,no)=>{try{const r=indexedDB.open('daily-money',2);r.onupgradeneeded=()=>{const d=r.result;for(const[n,o]of[['tx',{keyPath:'id'}],['kv'],['img'],['bills',{keyPath:'id'}]])if(!d.objectStoreNames.contains(n))d.createObjectStore(n,o)};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}});
+const DBP=new Promise((ok,no)=>{try{const r=indexedDB.open('daily-money',2);r.onupgradeneeded=()=>{const d=r.result;for(const[n,o]of[['tx',{keyPath:'id'}],['kv'],['img'],['bills',{keyPath:'id'}]])if(!d.objectStoreNames.contains(n))d.createObjectStore(n,o)};r.onsuccess=()=>{const d=r.result;d.onversionchange=()=>{d.close();location.reload()};ok(d)};r.onerror=()=>no(r.error);r.onblocked=()=>setTimeout(()=>toast('มีแอพนี้เปิดค้างอยู่อีกหน้าต่าง · ปิดหน้าต่างนั้นแล้วเปิดแอพใหม่'),300)}catch(e){no(e)}});
+/* API key: kept on this device only (IndexedDB + localStorage backup) */
+const normKey=k=>String(k||'').replace(/\s+/g,'').replace(/^["'“”]+|["'“”]+$/g,'');
+const okKey=k=>/^sk-ant-[\w-]{20,}$/.test(k);
+function lsGet(k){try{return localStorage.getItem(k)||''}catch(_){return ''}}
+async function setKey(k){apiKey=k;try{localStorage.setItem('dm-key',k)}catch(_){}try{if(idbOk)await kvSet('key',k)}catch(_){}}
+async function clearKey(){apiKey='';try{localStorage.removeItem('dm-key')}catch(_){}try{if(idbOk)await store('kv','readwrite',s=>s.delete('key'))}catch(_){}}
 async function store(name,mode,fn){const d=await DBP;return new Promise((ok,no)=>{const t=d.transaction(name,mode);const req=fn(t.objectStore(name));t.oncomplete=()=>ok(req&&req.result);t.onerror=()=>no(t.error);t.onabort=()=>no(t.error)})}
 const kvGet=k=>store('kv','readonly',s=>s.get(k));
 const kvSet=(k,v)=>store('kv','readwrite',s=>s.put(v,k));
@@ -429,7 +454,7 @@ const firstDate=()=>txs.reduce((a,t)=>t.date&&t.date<a?t.date:a,today());
 
 /* ---------- render ---------- */
 function icon(t){const c=CAT[t.cat]||CAT.other;return t.imgId?`<span class="ic"><img data-img="${esc(t.imgId)}" alt=""></span>`:`<span class="ic" style="background:${c[2]}">${esc(c[1].slice(0,2))}</span>`}
-function row(t){const c=CAT[t.cat]||CAT.other;const inc=t.type==='inc';return `<button type="button" class="it" data-id="${esc(t.id)}">${icon(t)}<span><b>${esc(t.note||c[1])}</b><small>${esc(c[1])} · ${esc(PAY[t.pay]||'เงินสด')}${t.imgId?' · มีรูป':''}</small></span><span class="a num${inc?' inc':''}">${inc?'+':'−'}${m2(t.amount)}</span></button>`}
+function row(t){const c=CAT[t.cat]||CAT.other;const inc=t.type==='inc';return `<div class="iw"><button type="button" class="it" data-id="${esc(t.id)}">${icon(t)}<span><b>${esc(t.note||c[1])}</b><small>${esc(c[1])} · ${esc(PAY[t.pay]||'เงินสด')}${t.imgId?' · มีรูป':''}</small></span><span class="a num${inc?' inc':''}">${inc?'+':'−'}${m2(t.amount)}</span></button><button type="button" class="ix" data-del="${esc(t.id)}" aria-label="ลบ ${esc(t.note||c[1])} ${esc(m2(t.amount))}"><svg><use href="#i-trash"/></svg></button></div>`}
 const sortT=a=>a.sort((x,y)=>(y.date||'').localeCompare(x.date||'')||(y.createdAt||0)-(x.createdAt||0));
 
 function renderToday(){
@@ -551,7 +576,7 @@ $('fFxR').addEventListener('input',fxApply);
 function closeSheet(){$('scrim').hidden=true;document.body.style.overflow='';editing=null;pending=null}
 $('shX').onclick=closeSheet;
 $('scrim').addEventListener('click',e=>{if(e.target===$('scrim'))closeSheet()});
-addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('lb').hidden)$('lb').hidden=true;else if(!$('scrim').hidden)closeSheet()}});
+addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('kd').hidden)kdClose(false);else if(!$('lb').hidden)$('lb').hidden=true;else if(!$('scrim').hidden)closeSheet()}});
 $('typeSeg').addEventListener('change',()=>{const t=document.querySelector('input[name=fType]:checked').value;catChips(t,t==='inc'?'salary':'food')});
 $('fab').onclick=()=>{pending=null;openSheet(null)};
 $('bMan').onclick=()=>{pending=null;openSheet(null)};
@@ -571,20 +596,38 @@ $('tf').addEventListener('submit',async e=>{
 });
 $('fDel').onclick=()=>{$('fDelC').hidden=false};
 $('fDelN').onclick=()=>{$('fDelC').hidden=true};
-$('fDelY').onclick=async()=>{
-  if(!editing)return;const t=editing;
-  try{await del(t.id);closeSheet();lastDel=t;const e=$('toast');
-    e._done=()=>{if(lastDel===t){if(t.imgId&&idbOk&&!txs.some(x=>x.imgId===t.imgId))store('img','readwrite',s=>s.delete(t.imgId)).catch(()=>{});lastDel=null}};
-    toast('ลบแล้ว','เลิกทำ',async()=>{e._done=null;lastDel=null;const o={...t};delete o.id;try{await put(t.id,o)}catch(_){toast('กู้คืนไม่สำเร็จ')}});
+async function delTx(t){
+  try{await del(t.id);lastDel=t;const e=$('toast');if(e._done)e._done();
+    e._done=()=>{if(lastDel===t){if(t.imgId&&idbOk&&!txs.some(x=>x.imgId===t.imgId)&&!bills.some(b=>b.imgId===t.imgId))store('img','readwrite',s=>s.delete(t.imgId)).catch(()=>{});lastDel=null}};
+    toast('ลบ "'+(t.note||(CAT[t.cat]||CAT.other)[1]).slice(0,24)+'" '+m2(t.amount)+' แล้ว','เลิกทำ',async()=>{e._done=null;lastDel=null;const o={...t};delete o.id;try{await put(t.id,o)}catch(_){toast('กู้คืนไม่สำเร็จ')}});
   }catch(_){toast('ลบไม่สำเร็จ')}
-};
-document.addEventListener('click',e=>{const it=e.target.closest('.it');if(!it)return;const t=txs.find(x=>x.id===it.dataset.id);if(t){pending=null;openSheet(t)}});
+}
+$('fDelY').onclick=async()=>{if(!editing)return;const t=editing;closeSheet();await delTx(t)};
+/* row trash button: tap once to arm, tap again within 3 s to delete (then undo in the toast) */
+function disarm(b){if(!b)return;b.classList.remove('arm');b.innerHTML='<svg><use href="#i-trash"/></svg>';clearTimeout(b._t)}
+document.addEventListener('click',e=>{
+  const x=e.target.closest('.ix');
+  document.querySelectorAll('.ix.arm').forEach(b=>{if(b!==x)disarm(b)});
+  if(x){const t=txs.find(v=>v.id===x.dataset.del);if(!t)return;
+    if(!x.classList.contains('arm')){x.classList.add('arm');x.textContent='ลบ';x._t=setTimeout(()=>disarm(x),3000);return}
+    disarm(x);delTx(t);return}
+  const it=e.target.closest('.it');if(!it)return;const t=txs.find(v=>v.id===it.dataset.id);if(t){pending=null;openSheet(t)}});
 
 /* ---------- photo + Claude API ---------- */
 async function shrink(file){const url=URL.createObjectURL(file);try{const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=url});const k=Math.min(1,1280/Math.max(img.naturalWidth,img.naturalHeight));const c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);return await new Promise(ok=>c.toBlob(b=>ok(b||file),'image/jpeg',.82))}catch(_){return file}finally{URL.revokeObjectURL(url)}}
 const b64=blob=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=()=>no(r.error);r.readAsDataURL(blob)});
 const SCHEMA={type:'object',additionalProperties:false,required:['is_receipt','merchant','date','total','currency','type','category','pay','items','confidence'],properties:{is_receipt:{type:'boolean'},merchant:{type:'string'},date:{type:'string'},total:{type:'number'},currency:{type:'string'},type:{type:'string',enum:['exp','inc']},category:{type:'string',enum:EXP.map(c=>c[0])},pay:{type:'string',enum:[...PAYS.map(p=>p[0]),'unknown']},items:{type:'string'},confidence:{type:'string',enum:['high','low']}}};
-class ApiErr extends Error{constructor(msg){super(msg)}}
+class ApiErr extends Error{constructor(msg,status){super(msg);this.status=status}}
+/* ask for the key right where the scan happens, instead of sending people to the Plan tab */
+let kdOk=null;
+function askKey(msg){if(kdOk)kdOk(false);return new Promise(ok=>{kdOk=ok;$('kdK').value='';$('kdSt').className='st'+(msg?' err':'');$('kdSt').textContent=msg||'';$('kd').hidden=false;setTimeout(()=>$('kdK').focus(),60)})}
+function kdClose(v){$('kd').hidden=true;const f=kdOk;kdOk=null;if(f)f(v)}
+$('kdY').onclick=async()=>{const k=normKey($('kdK').value);
+  if(!okKey(k)){$('kdSt').className='st err';$('kdSt').textContent=k?'key ต้องขึ้นต้นด้วย sk-ant- และคัดลอกมาให้ครบทั้งบรรทัด':'วาง key ก่อน';return}
+  await setKey(k);if(view()==='plan')renderPlan();toast('บันทึก key แล้ว');kdClose(true)};
+$('kdN').onclick=()=>kdClose(false);
+$('kdK').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('kdY').click()}});
+$('kd').addEventListener('click',e=>{if(e.target===$('kd'))kdClose(false)});
 async function callClaude(content,maxTokens,format){
   const model=S.model||'claude-opus-5-5',opus=model==='claude-opus-5-5';
   const body={model,max_tokens:maxTokens,output_config:{effort:'low'},messages:[{role:'user',content}]};
@@ -595,7 +638,7 @@ async function callClaude(content,maxTokens,format){
   let res;try{res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:h,body:JSON.stringify(body)})}catch(_){throw new ApiErr('ต่ออินเทอร์เน็ตไม่ได้')}
   let data=null;try{data=await res.json()}catch(_){}
   if(!res.ok){const m=(data&&data.error&&data.error.message)||'';
-    if(res.status===401)throw new ApiErr('API key ไม่ถูกต้อง · ตรวจที่แท็บ แผน');
+    if(res.status===401)throw new ApiErr('API key ไม่ถูกต้อง หรือถูกลบไปแล้ว',401);
     if(res.status===403)throw new ApiErr('key นี้ไม่มีสิทธิ์ใช้โมเดลนี้');
     if(res.status===429)throw new ApiErr('เรียกถี่เกินไป รอสักครู่');
     if(/credit|billing|balance/i.test(m))throw new ApiErr('เครดิต API หมด · เติมที่ console.anthropic.com');
@@ -607,7 +650,9 @@ async function callClaude(content,maxTokens,format){
 }
 async function readSlip(blob){
   const st=$('fSt');st.className='st';
-  if(!apiKey){st.textContent='ยังไม่ได้ใส่ API key (แท็บ แผน) · กรอกยอดเองได้เลย';return}
+  if(!apiKey){st.textContent='ต้องใส่ API key ก่อน Claude ถึงจะอ่านได้';
+    if(!await askKey()){st.textContent='ยังไม่ได้ใส่ API key · กรอกยอดเองได้เลย หรือถ่ายใหม่หลังใส่ key';return}
+    if(!pending||pending.blob!==blob)return}
   if(!navigator.onLine){st.textContent='ออฟไลน์อยู่ · กรอกยอดเองได้เลย';return}
   st.textContent='Claude กำลังอ่านใบเสร็จ…';
   const prompt='You read one photo or screenshot for a personal daily expense log kept by someone in Thailand. Today is '+today()+'. It can be: a shop receipt or bill; a Thai bank-app transfer or QR-payment slip (e-slip); a credit-card charge slip; a Shopee or Lazada order screenshot; a TrueMoney Wallet slip; or an Alipay payment record (often in Chinese, paid abroad). Fill every field.\n'
@@ -631,7 +676,8 @@ async function readSlip(blob){
     $('fItems').textContent=(v.items?String(v.items)+' · ':'')+'ค่าอ่าน ≈ $'+cost.toFixed(4);
     if(cur!=='THB'){st.className='st err';st.textContent=(S.fx||{})[cur]?'ยอดเป็น '+cur+' · แปลงด้วยอัตราที่ใช้ครั้งก่อนแล้ว ตรวจอัตราก่อนบันทึก':'ยอดเป็น '+cur+' · ใส่อัตราแลกเปลี่ยน (1 '+cur+' = กี่บาท) แล้วกดบันทึก';return}
     st.className=v.confidence==='low'?'st err':'st ok';st.textContent=v.confidence==='low'?'อ่านได้แต่ไม่ชัด · ตรวจยอดก่อนบันทึก':'อ่านแล้ว · ตรวจอีกครั้งแล้วกดบันทึก';
-  }catch(e){st.className='st err';st.textContent=(e instanceof ApiErr?e.message:'อ่านไม่สำเร็จ')+' · กรอกเองได้เลย'}
+  }catch(e){st.className='st err';st.textContent=(e instanceof ApiErr?e.message:'อ่านไม่สำเร็จ')+' · กรอกเองได้เลย';
+    if(e.status===401&&pending&&pending.blob===blob&&await askKey('key ที่บันทึกไว้ใช้ไม่ได้ · วาง key ใหม่')&&pending&&pending.blob===blob)return readSlip(blob)}
 }
 async function onFile(e){
   const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
@@ -716,10 +762,11 @@ $('planForm').addEventListener('submit',async e=>{e.preventDefault();const p=rea
 $('setup').addEventListener('submit',async e=>{e.preventDefault();const v=Number($('setupAmt').value);if(!(v>0)){$('setupAmt').focus();return}try{await saveS({monthly:v,mode:'auto'});toast('ตั้งงบแล้ว')}catch(_){toast('บันทึกไม่สำเร็จ')}});
 $('kShow').onclick=()=>{const i=$('kKey');const s=i.type==='password';i.type=s?'text':'password';$('kShow').textContent=s?'ซ่อน':'แสดง'};
 $('kModel').onchange=async()=>{await saveS({model:$('kModel').value});toast('เปลี่ยนโมเดลแล้ว')};
-$('keyForm').addEventListener('submit',async e=>{e.preventDefault();const k=$('kKey').value.trim();if(!/^sk-ant-/.test(k)){$('kSt').className='st err';$('kSt').textContent='key ต้องขึ้นต้นด้วย sk-ant-';return}apiKey=k;try{if(idbOk)await kvSet('key',k);await saveS({model:$('kModel').value})}catch(_){}renderPlan();toast('บันทึก key แล้ว')});
-$('kTest').onclick=async()=>{const k=$('kKey').value.trim();if(!k){$('kSt').className='st err';$('kSt').textContent='ใส่ key ก่อน';return}const old=apiKey;apiKey=k;$('kSt').className='st';$('kSt').textContent='กำลังทดสอบ…';
-  try{await callClaude('Reply with the single word OK.',256);$('kSt').className='st ok';$('kSt').textContent='ใช้ได้ · เชื่อมต่อ Claude สำเร็จ'+(old===k?'':' (อย่าลืมกดบันทึก key)')}catch(e){$('kSt').className='st err';$('kSt').textContent=e instanceof ApiErr?e.message:'ทดสอบไม่สำเร็จ'}finally{apiKey=old}};
-$('kDel').onclick=async()=>{apiKey='';try{if(idbOk)await store('kv','readwrite',s=>s.delete('key'))}catch(_){}renderPlan();toast('ลบ key แล้ว')};
+$('keyForm').addEventListener('submit',async e=>{e.preventDefault();const k=normKey($('kKey').value);if(!okKey(k)){$('kSt').className='st err';$('kSt').textContent=k?'key ต้องขึ้นต้นด้วย sk-ant- และคัดลอกมาให้ครบทั้งบรรทัด':'วาง key ก่อน';return}await setKey(k);try{await saveS({model:$('kModel').value})}catch(_){}renderPlan();toast('บันทึก key แล้ว')});
+$('kTest').onclick=async()=>{const k=normKey($('kKey').value);if(!k){$('kSt').className='st err';$('kSt').textContent='วาง key ก่อน';return}const old=apiKey;apiKey=k;$('kSt').className='st';$('kSt').textContent='กำลังทดสอบ…';let ok=false;
+  try{await callClaude('Reply with the single word OK.',256);ok=true}catch(e){$('kSt').className='st err';$('kSt').textContent=e instanceof ApiErr?e.message:'ทดสอบไม่สำเร็จ'}finally{apiKey=old}
+  if(ok){if(old!==k)await setKey(k);$('kDel').hidden=false;$('kSt').className='st ok';$('kSt').textContent='ใช้ได้ · เชื่อมต่อ Claude สำเร็จ'+(old===k?'':' · บันทึก key ให้แล้ว')}};
+$('kDel').onclick=async()=>{await clearKey();renderPlan();toast('ลบ key แล้ว')};
 $('hCat').innerHTML='<option value="">ทุกหมวด</option><option value="_exp">รายจ่ายทั้งหมด</option><option value="_inc">รายรับทั้งหมด</option>'+EXP.map(c=>`<option value="${c[0]}">${c[1]}</option>`).join('');
 $('hPrev').onclick=()=>{offH--;renderHistory()};$('hNext').onclick=()=>{if(offH<0){offH++;renderHistory()}};
 $('hQ').addEventListener('input',renderHistory);$('hCat').addEventListener('change',renderHistory);$('hPay').addEventListener('change',renderHistory);
@@ -823,7 +870,7 @@ async function onBillFile(f){
 }
 async function readBill(blob,b){
   const say=(t,c)=>{if(cur===b){$('spSt').className='st'+(c?' '+c:'');$('spSt').textContent=t}};
-  if(!apiKey)return say('ยังไม่ได้ใส่ API key (แท็บ แผน) · พิมพ์รายการเองได้เลย');
+  if(!apiKey){say('ต้องใส่ API key ก่อน Claude ถึงจะอ่านได้');if(!await askKey())return say('ยังไม่ได้ใส่ API key · พิมพ์รายการเองได้เลย หรือถ่ายใหม่หลังใส่ key');if(cur!==b)return}
   if(!navigator.onLine)return say('ออฟไลน์อยู่ · พิมพ์รายการเองได้เลย');
   say('Claude กำลังแยกรายการในใบเสร็จ…');
   const prompt='You read one photo of a restaurant or shop bill that a group of friends in Thailand will split by what each person ate. Today is '+today()+'. List every ordered line in items, in the order printed: name = the item name as printed, short (keep Thai if it is Thai); qty = the quantity (1 if not shown); amount = that line\'s price for the whole quantity, as printed, before service charge and VAT. Never put subtotal, service charge, VAT, discount, rounding, tip or total lines in items. total = the final amount the group actually has to pay (after service charge, VAT and discounts). merchant = restaurant or shop name. date = YYYY-MM-DD, converting Thai Buddhist-era years (2569 = 2026), or "" if not shown. currency = ISO code such as THB. confidence = "low" if any number was hard to read. If the photo is not a bill, set is_receipt false, items [] and total 0.';
@@ -843,15 +890,21 @@ async function readBill(blob,b){
     const cc=String(v.currency||'THB').toUpperCase();
     if(cc!=='THB')return say('ยอดเป็น '+cc+' · ตรวจตัวเลขก่อนหาร','err');
     say('แยกได้ '+fresh.length+' รายการ · ค่าอ่าน ≈ $'+cost.toFixed(4)+' · แตะชื่อคนใต้รายการที่เขากิน',v.confidence==='low'?'err':'ok');
-  }catch(e){say((e instanceof ApiErr?e.message:'อ่านไม่สำเร็จ')+' · พิมพ์รายการเองได้เลย','err')}
+  }catch(e){say((e instanceof ApiErr?e.message:'อ่านไม่สำเร็จ')+' · พิมพ์รายการเองได้เลย','err');
+    if(e.status===401&&cur===b&&await askKey('key ที่บันทึกไว้ใช้ไม่ได้ · วาง key ใหม่')&&cur===b)return readBill(blob,b)}
 }
 
 /* ---------- boot ---------- */
 (async()=>{
-  try{const[all,s,k,bl]=await Promise.all([store('tx','readonly',x=>x.getAll()),kvGet('settings'),kvGet('key'),store('bills','readonly',x=>x.getAll())]);txs=all||[];bills=bl||[];if(s)S={...S,...s};apiKey=k||'';
+  try{await DBP;
+    /* load each part on its own, so one failing store can't wipe the others (or the key) */
+    const safe=p=>p.then(v=>v,()=>undefined);
+    const[all,s,k,bl]=await Promise.all([safe(store('tx','readonly',x=>x.getAll())),safe(kvGet('settings')),safe(kvGet('key')),safe(store('bills','readonly',x=>x.getAll()))]);txs=all||[];bills=bl||[];if(s)S={...S,...s};apiKey=k||'';
     $('storeNote').textContent='เก็บข้อมูลในเครื่องแล้ว '+txs.length+' รายการ';
     if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().then(p=>{if(p)$('storeNote').textContent+=' · ระบบจะไม่ลบข้อมูลเองอัตโนมัติ'}).catch(()=>{});
   }catch(_){idbOk=false;$('storeNote').textContent='เบราว์เซอร์นี้เก็บข้อมูลไม่ได้ (โหมดส่วนตัว?) · ข้อมูลจะหายเมื่อปิดแอพ'}
+  const lk=lsGet('dm-key');
+  if(!apiKey&&lk)apiKey=lk;else if(apiKey&&lk!==apiKey)try{localStorage.setItem('dm-key',apiKey)}catch(_){}
   route();
 })();
 setInterval(()=>{const d=today();if(d!==setInterval._d){setInterval._d=d;render()}},60000);setInterval._d=today();
