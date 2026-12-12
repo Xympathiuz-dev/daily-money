@@ -50,6 +50,7 @@ input,select,textarea{font-size:16px;background:var(--soft);border:1px solid var
 .btn:disabled{opacity:.5;cursor:default}
 :focus-visible{outline:3px solid color-mix(in srgb,var(--em) 60%,transparent);outline-offset:2px}
 .btn svg{width:20px;height:20px;flex:none}
+.moved{margin:12px 16px 0;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:var(--soft);display:grid;gap:8px}.moved b{font-size:17px}.moved span{font-size:13px;color:var(--mute);line-height:1.5}.moved .btn{display:flex;justify-content:center;white-space:normal;text-align:center}
 .goc{display:flex;justify-content:center;width:100%;margin:0 0 10px;white-space:normal;text-align:center}
 .acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:16px 0 10px}
 .acts .btn{flex-direction:column;gap:4px;min-height:72px;font-size:13px;line-height:1.25;padding:10px 4px;white-space:normal;text-align:center}
@@ -212,6 +213,11 @@ nav .fab svg{width:28px;height:28px}
 <header class="top pad"><h1>บัญชีรายวัน</h1><span class="dt" id="hDate"></span></header>
 
 <section id="v-today">
+  <div class="moved" id="moved">
+    <b>ย้ายไปใช้เวอร์ชัน claude.ai แล้ว</b>
+    <span>จด ถ่ายใบเสร็จ และดูยอดที่เวอร์ชัน claude.ai ที่เดียว · Claude อ่านใบเสร็จให้ฟรี และข้อมูลอยู่ในบัญชี claude.ai · แอพนี้เก็บไว้สำรอง ยังไม่ต้องลบ</span>
+    <a class="btn em" id="goClaude" href="https://claude.ai/artifact/LurWLtr2oFb4DnrQB2HQ91" target="_blank" rel="noopener">ย้ายยอดแล้วเปิด claude.ai</a>
+  </div>
   <div class="hero pad" id="hero">
     <div id="heroMain">
       <div class="lbl" id="hLbl">วันนี้ใช้ได้อีก</div>
@@ -237,7 +243,6 @@ nav .fab svg{width:28px;height:28px}
       <button class="btn ghost" type="button" id="bMan"><svg><use href="#i-pen"/></svg>กรอกเอง</button>
       <a class="btn ghost" href="#split"><svg><use href="#i-users"/></svg>หารบิล</a>
     </div>
-    <a class="btn ghost goc" id="goClaude" href="https://claude.ai/artifact/LurWLtr2oFb4DnrQB2HQ91" target="_blank" rel="noopener">ให้ Claude อ่านใบเสร็จฟรี · เปิดใน claude.ai (พายอดไปด้วย)</a>
     <form class="quick" id="quick" autocomplete="off">
       <input id="qText" placeholder="จดด่วน เช่น กาแฟ 45 กสิกร · shopee 299" aria-label="จดด่วน" enterkeyhint="done">
       <button class="btn" type="submit">เพิ่ม</button>
@@ -342,7 +347,7 @@ nav .fab svg{width:28px;height:28px}
   </div>
 
   <div class="box" id="syncBox">
-    <h2>เชื่อมยอดกับเวอร์ชัน claude.ai</h2>
+    <h2>ย้ายยอดไปเวอร์ชัน claude.ai</h2>
     <div class="fg">
       <button class="btn em" type="button" id="syncCopy">1. คัดลอกยอดจากที่นี่</button>
       <textarea id="syncOut" rows="3" readonly hidden aria-label="ข้อมูลสำหรับคัดลอก"></textarea>
@@ -454,7 +459,7 @@ async function clearKey(){apiKey='';try{localStorage.removeItem('dm-key')}catch(
 async function store(name,mode,fn){const d=await DBP;return new Promise((ok,no)=>{const t=d.transaction(name,mode);const req=fn(t.objectStore(name));t.oncomplete=()=>ok(req&&req.result);t.onerror=()=>no(t.error);t.onabort=()=>no(t.error)})}
 const kvGet=k=>store('kv','readonly',s=>s.get(k));
 const kvSet=(k,v)=>store('kv','readwrite',s=>s.put(v,k));
-const APPV='1.7 · 12 ธ.ค. 2569';
+const APPV='1.8 · 12 ธ.ค. 2569';
 const urls={};
 async function imgUrl(id){if(urls[id])return urls[id];try{const b=await store('img','readonly',s=>s.get(id));if(b)return urls[id]=URL.createObjectURL(b)}catch(_){}return ''}
 async function fillImgs(root){for(const im of (root||document).querySelectorAll('img[data-img]:not([src])')){const u=await imgUrl(im.dataset.img);if(u)im.src=u}}
@@ -818,7 +823,7 @@ $('syncIn').addEventListener('input',()=>pasteSync($('syncIn').value));
 const FROM='github',OTHER='เวอร์ชัน claude.ai ';
 async function dropBill(id){bills=bills.filter(b=>b.id!==id);if(idbOk)await store('bills','readwrite',s=>s.delete(id)).catch(()=>{})}
 /* shortcut: copy everything first, then the link opens claude.ai */
-$('goClaude').onclick=()=>{try{navigator.clipboard.writeText(syncText()).then(()=>toast('คัดลอกยอดไว้แล้ว · ใน claude.ai กด รับยอดจากแอพไอคอน'),()=>{})}catch(_){}};
+$('goClaude').onclick=()=>{try{navigator.clipboard.writeText(syncText()).then(()=>toast('คัดลอกยอด '+txs.length+' รายการแล้ว · ใน claude.ai กด รับยอดจากแอพไอคอนเก่า แล้ววาง'),()=>{})}catch(_){}};
 /* ---------- plan + key ---------- */
 $('pStart').innerHTML=Array.from({length:28},(_,i)=>`<option value="${i+1}">วันที่ ${i+1}${i===0?' (ต้นเดือน)':''}</option>`).join('');
 $('planForm').addEventListener('input',planCalc);$('planForm').addEventListener('change',planCalc);

@@ -1,5 +1,5 @@
 // Offline support for บัญชีรายวัน. Bump VERSION when any app file changes.
-const VERSION='v7'; // 1.7: sync + claude.ai shortcut
+const VERSION='v8'; // 1.8: moved to claude.ai banner
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 
