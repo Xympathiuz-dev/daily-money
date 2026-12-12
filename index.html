@@ -91,6 +91,10 @@ h2 span{font-size:15px;color:var(--mute);font-weight:600}
 .it small{color:var(--mute);font-size:13px}
 .it .a{text-align:right;font-weight:800}
 .it .a.inc{color:var(--em)}
+.reading{animation:rd .8s ease-in-out infinite alternate}
+@keyframes rd{from{opacity:.4}to{opacity:1}}
+.flash{animation:fl 2s ease-out}
+@keyframes fl{0%,35%{background-color:var(--emt);box-shadow:0 0 0 3px var(--em);border-radius:10px}100%{box-shadow:0 0 0 0 transparent}}
 .iw{display:flex;align-items:center;border-bottom:1px solid var(--line)}
 .iw .it{border-bottom:0;flex:1;min-width:0}
 .ix{flex:none;min-width:40px;height:40px;margin-left:6px;padding:0 8px;border:0;border-radius:10px;background:none;color:var(--mute);display:flex;align-items:center;justify-content:center;cursor:pointer;font:inherit;font-weight:800;font-size:14px}
@@ -344,6 +348,7 @@ nav .fab svg{width:28px;height:28px}
     </div>
     <p class="note">ข้อมูลทั้งหมดอยู่ในมือถือเครื่องนี้ ไม่มีใครเห็น และไม่ข้ามไปเครื่องอื่น · ไฟล์สำรองไม่รวมรูปใบเสร็จและ API key · ถ้าล้างข้อมูลเบราว์เซอร์หรือลบแอพ ข้อมูลจะหาย ควรกดสำรองทุกสิ้นเดือน</p>
     <p class="note" id="storeNote"></p>
+    <p class="note" id="appV"></p>
   </div>
 </section>
 </div>
@@ -436,6 +441,7 @@ async function clearKey(){apiKey='';try{localStorage.removeItem('dm-key')}catch(
 async function store(name,mode,fn){const d=await DBP;return new Promise((ok,no)=>{const t=d.transaction(name,mode);const req=fn(t.objectStore(name));t.oncomplete=()=>ok(req&&req.result);t.onerror=()=>no(t.error);t.onabort=()=>no(t.error)})}
 const kvGet=k=>store('kv','readonly',s=>s.get(k));
 const kvSet=(k,v)=>store('kv','readwrite',s=>s.put(v,k));
+const APPV='1.5 · 12 ธ.ค. 2569';
 const urls={};
 async function imgUrl(id){if(urls[id])return urls[id];try{const b=await store('img','readonly',s=>s.get(id));if(b)return urls[id]=URL.createObjectURL(b)}catch(_){}return ''}
 async function fillImgs(root){for(const im of (root||document).querySelectorAll('img[data-img]:not([src])')){const u=await imgUrl(im.dataset.img);if(u)im.src=u}}
@@ -659,8 +665,10 @@ async function readSlip(blob){
    +'merchant = shop, payee or online-shop name as printed, short (Thai or English). date = YYYY-MM-DD, converting Thai Buddhist-era years (2569 = 2026), or "" if not shown. total = the final amount actually paid: after discounts, vouchers, coins and VAT, including shipping for online orders; not the subtotal. currency = ISO code of that amount (THB, CNY, ...). type = "inc" only if the slip shows money received by the phone owner (incoming transfer, refund), otherwise "exp". category = best fit (online shopping orders are usually "shopping" unless clearly food or household).\n'
    +'pay = how it was paid, judged from the app branding, logo, colours and wording: kbank = K PLUS / KBank (green); scb = SCB EASY / Siam Commercial (purple); ttb = ttb touch / TMBThanachart (blue-orange); ktb = Krungthai NEXT or Pao Tang (light blue); bbl = Bualuang mBanking / Bangkok Bank (dark blue); bay = KMA / Krungsri (yellow); gsb = MyMo / GSB (pink); transfer = any other bank or a PromptPay slip whose bank is unclear; card = credit-card slip (VISA, Mastercard, JCB, masked card number, "SALE"); shopee = Shopee order, ShopeePay or SPayLater; lazada = Lazada order or LazPay; truemoney = TrueMoney Wallet; alipay = Alipay; cash = a shop receipt that shows cash or change; unknown = cannot tell. For a bank slip, use the bank of the sending app, not the receiving bank.\n'
    +'items = very short Thai summary of what was bought, at most 50 characters. confidence = "low" if any number was hard to read. If the image is not a receipt, slip or order, set is_receipt false and total 0.';
+  const amt=$('fAmt');amt.placeholder='กำลังอ่าน…';amt.classList.add('reading');
   try{
     const{data,cost}=await callClaude([{type:'image',source:{type:'base64',media_type:'image/jpeg',data:await b64(blob)}},{type:'text',text:prompt}],4000,SCHEMA);
+    amt.placeholder='0';amt.classList.remove('reading');
     if(data.stop_reason==='refusal'){st.className='st err';st.textContent='Claude อ่านรูปนี้ไม่ได้ · กรอกเองได้เลย';return}
     const txt=(data.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('');
     let v;try{v=JSON.parse(txt)}catch(_){st.className='st err';st.textContent='อ่านผลไม่ออก · กรอกเองได้เลย';return}
@@ -674,9 +682,12 @@ async function readSlip(blob){
     if(/^\d{4}-\d{2}-\d{2}$/.test(v.date||'')&&v.date<=today())$('fDate').value=v.date;
     if(PAY[v.pay])$('fPay').value=v.pay;
     $('fItems').textContent=(v.items?String(v.items)+' · ':'')+'ค่าอ่าน ≈ $'+cost.toFixed(4);
+    /* show what Claude filled in */
+    const sh=$('scrim').querySelector('.sheet');if(sh)sh.scrollTop=0;
+    ['fAmt','fNote','fDate','fPay','fCats'].forEach(id=>{const el=$(id);el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')});
     if(cur!=='THB'){st.className='st err';st.textContent=(S.fx||{})[cur]?'ยอดเป็น '+cur+' · แปลงด้วยอัตราที่ใช้ครั้งก่อนแล้ว ตรวจอัตราก่อนบันทึก':'ยอดเป็น '+cur+' · ใส่อัตราแลกเปลี่ยน (1 '+cur+' = กี่บาท) แล้วกดบันทึก';return}
-    st.className=v.confidence==='low'?'st err':'st ok';st.textContent=v.confidence==='low'?'อ่านได้แต่ไม่ชัด · ตรวจยอดก่อนบันทึก':'อ่านแล้ว · ตรวจอีกครั้งแล้วกดบันทึก';
-  }catch(e){st.className='st err';st.textContent=(e instanceof ApiErr?e.message:'อ่านไม่สำเร็จ')+' · กรอกเองได้เลย';
+    st.className=v.confidence==='low'?'st err':'st ok';st.textContent=v.confidence==='low'?'Claude กรอกให้แล้ว แต่รูปไม่ชัด · ตรวจยอดก่อนกดบันทึก':'Claude กรอกให้แล้ว · ดูความถูกต้องแล้วกดบันทึก';
+  }catch(e){amt.placeholder='0';amt.classList.remove('reading');st.className='st err';st.textContent=(e instanceof ApiErr?e.message:'อ่านไม่สำเร็จ')+' · กรอกเองได้เลย';
     if(e.status===401&&pending&&pending.blob===blob&&await askKey('key ที่บันทึกไว้ใช้ไม่ได้ · วาง key ใหม่')&&pending&&pending.blob===blob)return readSlip(blob)}
 }
 async function onFile(e){
@@ -908,7 +919,16 @@ async function readBill(blob,b){
   route();
 })();
 setInterval(()=>{const d=today();if(d!==setInterval._d){setInterval._d=d;render()}},60000);setInterval._d=today();
-if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+/* updates: check for a new version on start and whenever the app comes back to the screen, then switch to it */
+$('appV').textContent='เวอร์ชันแอพ '+APPV;
+try{if(sessionStorage.getItem('dm-upd')){sessionStorage.removeItem('dm-upd');setTimeout(()=>toast('อัปเดตแอพเป็นเวอร์ชันล่าสุดแล้ว'),400)}}catch(_){}
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
+  const had=!!navigator.serviceWorker.controller;let done=false;
+  const busy=()=>!$('scrim').hidden||!$('kd').hidden||!!cur;
+  const apply=()=>{if(done)return;done=true;try{sessionStorage.setItem('dm-upd','1')}catch(_){}location.reload()};
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had||done)return;if(busy())toast('มีแอพเวอร์ชันใหม่','อัปเดต',apply);else apply()});
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{const up=()=>reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')up()});setInterval(up,30*60000)}).catch(()=>{});
+}
 }
 </script>
 </body></html>
