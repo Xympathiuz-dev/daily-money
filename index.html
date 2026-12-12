@@ -50,6 +50,7 @@ input,select,textarea{font-size:16px;background:var(--soft);border:1px solid var
 .btn:disabled{opacity:.5;cursor:default}
 :focus-visible{outline:3px solid color-mix(in srgb,var(--em) 60%,transparent);outline-offset:2px}
 .btn svg{width:20px;height:20px;flex:none}
+.goc{display:flex;justify-content:center;width:100%;margin:0 0 10px;white-space:normal;text-align:center}
 .acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:16px 0 10px}
 .acts .btn{flex-direction:column;gap:4px;min-height:72px;font-size:13px;line-height:1.25;padding:10px 4px;white-space:normal;text-align:center}
 .bk{display:flex;align-items:center;gap:10px;margin-top:14px}
@@ -236,6 +237,7 @@ nav .fab svg{width:28px;height:28px}
       <button class="btn ghost" type="button" id="bMan"><svg><use href="#i-pen"/></svg>กรอกเอง</button>
       <a class="btn ghost" href="#split"><svg><use href="#i-users"/></svg>หารบิล</a>
     </div>
+    <a class="btn ghost goc" id="goClaude" href="https://claude.ai/artifact/LurWLtr2oFb4DnrQB2HQ91" target="_blank" rel="noopener">ให้ Claude อ่านใบเสร็จฟรี · เปิดใน claude.ai (พายอดไปด้วย)</a>
     <form class="quick" id="quick" autocomplete="off">
       <input id="qText" placeholder="จดด่วน เช่น กาแฟ 45 กสิกร · shopee 299" aria-label="จดด่วน" enterkeyhint="done">
       <button class="btn" type="submit">เพิ่ม</button>
@@ -339,9 +341,19 @@ nav .fab svg{width:28px;height:28px}
     <p class="note" id="kCost"></p>
   </div>
 
-  <div class="box">
-    <h2>สำรองและย้ายข้อมูล</h2>
+  <div class="box" id="syncBox">
+    <h2>เชื่อมยอดกับเวอร์ชัน claude.ai</h2>
     <div class="fg">
+      <button class="btn em" type="button" id="syncCopy">1. คัดลอกยอดจากที่นี่</button>
+      <textarea id="syncOut" rows="3" readonly hidden aria-label="ข้อมูลสำหรับคัดลอก"></textarea>
+      <label>2. วางยอดที่คัดลอกมาจากอีกเวอร์ชัน<textarea id="syncIn" rows="2" placeholder="แตะค้างตรงนี้ แล้วกด วาง" autocomplete="off" spellcheck="false"></textarea></label>
+      <div class="st" id="syncSt"></div>
+    </div>
+    <p class="note">แอพไอคอนเก็บข้อมูลในมือถือเครื่องนี้ ส่วนเวอร์ชัน claude.ai เก็บในบัญชี claude.ai สองที่นี้ส่งถึงกันเองไม่ได้ จึงส่งยอดด้วยการคัดลอกแล้ววาง · รายการใหม่ ที่แก้ และที่ลบ จะตามไปด้วย ไม่เพิ่มซ้ำ · รูปใบเสร็จไม่ตามไป</p>
+  </div>
+
+  <div class="box">
+    <h2>สำรองและย้ายข้อมูล</h2>    <div class="fg">
       <button class="btn ghost" type="button" id="bBak">สำรองข้อมูล (ไฟล์ .json)</button>
       <button class="btn ghost" type="button" id="bImp">นำเข้าไฟล์สำรอง หรือ CSV จากแอพบน claude.ai</button>
       <div class="st" id="impSt"></div>
@@ -442,7 +454,7 @@ async function clearKey(){apiKey='';try{localStorage.removeItem('dm-key')}catch(
 async function store(name,mode,fn){const d=await DBP;return new Promise((ok,no)=>{const t=d.transaction(name,mode);const req=fn(t.objectStore(name));t.oncomplete=()=>ok(req&&req.result);t.onerror=()=>no(t.error);t.onabort=()=>no(t.error)})}
 const kvGet=k=>store('kv','readonly',s=>s.get(k));
 const kvSet=(k,v)=>store('kv','readwrite',s=>s.put(v,k));
-const APPV='1.6 · 12 ธ.ค. 2569';
+const APPV='1.7 · 12 ธ.ค. 2569';
 const urls={};
 async function imgUrl(id){if(urls[id])return urls[id];try{const b=await store('img','readonly',s=>s.get(id));if(b)return urls[id]=URL.createObjectURL(b)}catch(_){}return ''}
 async function fillImgs(root){for(const im of (root||document).querySelectorAll('img[data-img]:not([src])')){const u=await imgUrl(im.dataset.img);if(u)im.src=u}}
@@ -556,8 +568,8 @@ function toast(t,label,fn){const e=$('toast');$('toastT').textContent=t;const b=
 
 /* ---------- data writes ---------- */
 const newId=()=>'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-async function put(id,data){const r={id,...data};if(idbOk)await store('tx','readwrite',s=>s.put(r));const i=txs.findIndex(x=>x.id===id);if(i>=0)txs[i]=r;else txs.push(r);render()}
-async function del(id){if(idbOk)await store('tx','readwrite',s=>s.delete(id));txs=txs.filter(x=>x.id!==id);render()}
+async function put(id,data){const r={id,...data,upd:Date.now()};unGone('t',id);if(idbOk)await store('tx','readwrite',s=>s.put(r));const i=txs.findIndex(x=>x.id===id);if(i>=0)txs[i]=r;else txs.push(r);render()}
+async function del(id,quiet){if(idbOk)await store('tx','readwrite',s=>s.delete(id));txs=txs.filter(x=>x.id!==id);if(!quiet)markGone('t',id);render()}
 async function saveS(p){S={...S,...p};if(idbOk)await kvSet('settings',S);render()}
 
 /* ---------- sheet ---------- */
@@ -751,12 +763,12 @@ function hash(s){let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>
 async function importText(name,text){
   let add=[],plan=null;
   if(/\.json$/i.test(name)||/^\s*\{/.test(text)){const o=JSON.parse(text);if(!o||!Array.isArray(o.txs))throw new Error('bad');plan=o.settings||null;
-    add=o.txs.filter(t=>t&&t.id&&t.date&&Number(t.amount)>0).map(t=>({id:String(t.id),type:t.type==='inc'?'inc':'exp',amount:Number(t.amount),cat:CAT[t.cat]?t.cat:'other',note:String(t.note||'').slice(0,120),date:String(t.date).slice(0,10),pay:PAY[t.pay]?t.pay:'cash',createdAt:Number(t.createdAt)||Date.now(),...(t.fx&&t.fx.cur?{fx:t.fx}:{}),...(t.billId?{billId:String(t.billId)}:{})}))}
+    add=o.txs.filter(t=>t&&t.id&&t.date&&Number(t.amount)>0).map(t=>({id:String(t.id),type:t.type==='inc'?'inc':'exp',amount:Number(t.amount),cat:CAT[t.cat]?t.cat:'other',note:String(t.note||'').slice(0,120),date:String(t.date).slice(0,10),pay:PAY[t.pay]?t.pay:'cash',createdAt:Number(t.createdAt)||Date.now(),...(t.upd?{upd:Number(t.upd)}:{}),...(t.fx&&t.fx.cur?{fx:t.fx}:{}),...(t.billId?{billId:String(t.billId)}:{})}))}
   else{const rows=parseCSV(text);const h=rows[0]||[];if(h[0]!=='วันที่'||h.length<6)throw new Error('bad');
     const lab=Object.fromEntries([...EXP,...INC].map(c=>[c[1],c[0]])),pl={'โอน/QR':'transfer','บัตร':'card',...Object.fromEntries(PAYS.flatMap(p=>[[p[1],p[0]],[p[2],p[0]]]))};
     rows.slice(1).forEach((r,i)=>{const amt=Math.abs(Number(r[5]));if(!/^\d{4}-\d{2}-\d{2}$/.test(r[0])||!(amt>0))return;const type=r[1]==='รายรับ'?'inc':'exp';let cat=lab[r[2]]||(type==='inc'?'iother':'other');if((type==='inc')!==INC.some(c=>c[0]===cat))cat=type==='inc'?'iother':'other';
       add.push({id:'c'+hash(r.join('|')+'#'+i),type,amount:amt,cat,note:String(r[3]||'').slice(0,120),date:r[0],pay:pl[r[4]]||'cash',createdAt:Date.now()+i})})}
-  let nb=0;if(/^\s*\{/.test(text)){const o=JSON.parse(text);if(Array.isArray(o.bills))for(const b of o.bills){if(!b||!b.id||!Array.isArray(b.people)||!b.people.length||!Array.isArray(b.items))continue;nb++;const i=bills.findIndex(x=>x.id===b.id);const nb={...b,imgId:i>=0?bills[i].imgId:undefined};if(i>=0)bills[i]=nb;else bills.push(nb);if(idbOk)await store('bills','readwrite',s=>s.put(nb))}}
+  let nb=0;if(/^\s*\{/.test(text)){const o=JSON.parse(text);if(Array.isArray(o.bills))for(const b of o.bills){if(!b||!b.id||!Array.isArray(b.people)||!b.people.length||!Array.isArray(b.items))continue;nb++;const i=bills.findIndex(x=>x.id===b.id);const rec={...b,imgId:i>=0?bills[i].imgId:undefined};if(i>=0)bills[i]=rec;else bills.push(rec);if(idbOk)await store('bills','readwrite',s=>s.put(rec))}}
   for(const t of add){if(idbOk)await store('tx','readwrite',s=>s.put(t));const i=txs.findIndex(x=>x.id===t.id);if(i>=0)txs[i]={...t,imgId:txs[i].imgId};else txs.push(t)}
   if(plan&&!ready()){const{model,apiSpent,...p}=plan;await saveS(p)}
   render();return add.length+' รายการ'+(nb?' และบิลหาร '+nb+' บิล':'');
@@ -765,6 +777,48 @@ $('bImp').onclick=()=>$('fileImp').click();
 $('fileImp').onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;const st=$('impSt');st.className='st';st.textContent='กำลังนำเข้า…';
   try{const n=await importText(f.name,await f.text());st.className='st ok';st.textContent='นำเข้าแล้ว '+n+' (รายการซ้ำจะถูกเขียนทับ ไม่เพิ่มซ้ำ)';if(view()==='plan')renderPlan()}catch(_){st.className='st err';st.textContent='ไฟล์นี้นำเข้าไม่ได้ · ใช้ไฟล์สำรอง .json จากแอพนี้ หรือ CSV ที่ดาวน์โหลดจากแอพบน claude.ai'}};
 
+/* ---------- sync with the other version: the two keep data in different places, so entries travel by copy & paste ---------- */
+const CLAUDE_URL='https://claude.ai/artifact/LurWLtr2oFb4DnrQB2HQ91';
+/* ids deleted here, so a paste from the other version doesn't bring them back, and the delete travels on */
+const gone=()=>({t:Array.isArray(S.gone&&S.gone.t)?S.gone.t.slice():[],b:Array.isArray(S.gone&&S.gone.b)?S.gone.b.slice():[]});
+function markGone(k,id){const g=gone();if(g[k].includes(id))return;g[k]=g[k].concat(id).slice(-3000);saveS({gone:g}).catch(()=>{})}
+function unGone(k,id){const g=gone();if(!g[k].includes(id))return;g[k]=g[k].filter(x=>x!==id);saveS({gone:g}).catch(()=>{})}
+function syncText(){const{model,apiSpent,gone:_g,...plan}=S;return JSON.stringify({app:'daily-money',sync:1,from:FROM,exported:new Date().toISOString(),settings:plan,txs:txs.map(({imgId,assetId,...t})=>t),bills:bills.map(({imgId,...b})=>b),gone:gone()})}
+const sameTx=(a,b)=>['type','amount','cat','note','date','pay'].every(k=>String(a[k]??'')===String(b[k]??''))&&JSON.stringify(a.fx||null)===JSON.stringify(b.fx||null);
+async function syncIn(text){
+  const o=JSON.parse(text);if(!o||!Array.isArray(o.txs))throw new Error('bad');
+  const g=gone(),gT=new Set(g.t),gB=new Set(g.b),lt=Object.fromEntries(txs.map(t=>[t.id,t])),lb=Object.fromEntries(bills.map(b=>[b.id,b]));
+  /* newer edit wins; deleted here stays deleted */
+  const inT=o.txs.filter(t=>t&&t.id&&!gT.has(String(t.id))&&!(lt[t.id]&&((lt[t.id].upd||0)>(Number(t.upd)||0)||sameTx(lt[t.id],t))));
+  const inB=(Array.isArray(o.bills)?o.bills:[]).filter(b=>b&&b.id&&!gB.has(String(b.id))&&!(lb[b.id]&&(lb[b.id].updatedAt||0)>=(Number(b.updatedAt)||0)));
+  const nNew=inT.filter(t=>!lt[t.id]).length,nUpd=inT.length-nNew;
+  if(inT.length||inB.length||(o.settings&&!ready()))await importText('sync.json',JSON.stringify({txs:inT,bills:inB,settings:o.settings||null}));
+  const rg=o.gone||{},rT=Array.isArray(rg.t)?rg.t.map(String):[],rB=Array.isArray(rg.b)?rg.b.map(String):[];let nDel=0;
+  for(const id of rT)if(txs.some(t=>t.id===id)){await del(id,true);nDel++}
+  for(const id of rB)if(bills.some(b=>b.id===id)){if(cur&&cur.id===id)cur=null;await dropBill(id);nDel++}
+  const ng={t:[...new Set(g.t.concat(rT))].slice(-3000),b:[...new Set(g.b.concat(rB))].slice(-3000)};
+  if(ng.t.length!==g.t.length||ng.b.length!==g.b.length)await saveS({gone:ng});
+  render();if(view()==='split'&&!cur)renderSplit();
+  return{nNew,nUpd,nDel,nBill:inB.length,from:o.from};
+}
+async function copySync(){const txt=syncText(),st=$('syncSt'),o=$('syncOut');
+  try{await navigator.clipboard.writeText(txt);o.hidden=true;st.className='st ok';st.textContent='คัดลอกแล้ว '+txs.length+' รายการ · ไปที่'+OTHER+' แท็บ แผน แล้ววางในช่อง "วางยอด"';return true}
+  catch(_){o.hidden=false;o.value=txt;o.focus();try{o.setSelectionRange(0,txt.length)}catch(_){}st.className='st';st.textContent='คัดลอกอัตโนมัติไม่ได้ · แตะค้างในกล่องด้านบน กด เลือกทั้งหมด แล้วกด คัดลอก';return false}}
+$('syncCopy').onclick=copySync;
+let syncBusy=false;
+async function pasteSync(v){const st=$('syncSt');v=String(v||'').trim();if(!v||syncBusy)return;
+  if(!/^\{[\s\S]*\}$/.test(v)){st.className='st err';st.textContent='นี่ไม่ใช่ยอดจากแอพบัญชีรายวัน · กด คัดลอกยอด ใน'+OTHER+'ก่อน';$('syncIn').value='';return}
+  syncBusy=true;st.className='st';st.textContent='กำลังรวมยอด…';
+  try{const r=await syncIn(v);$('syncIn').value='';st.className='st ok';
+    st.textContent=(r.from===FROM?'นี่เป็นยอดของเวอร์ชันนี้เอง · ':'')+'รวมแล้ว: ใหม่ '+r.nNew+' · แก้ '+r.nUpd+' · ลบ '+r.nDel+' รายการ'+(r.nBill?' · บิลหาร '+r.nBill+' บิล':'')+' · ตอนนี้มีทั้งหมด '+txs.length+' รายการ';
+    toast('รวมยอดแล้ว · ใหม่ '+r.nNew+' รายการ')}
+  catch(e){console.warn('sync',e);$('syncIn').value='';st.className='st err';st.textContent='ยอดที่วางไม่ครบหรือไม่ถูกต้อง · กลับไปกด คัดลอกยอด ใน'+OTHER+'ใหม่ แล้ววางอีกครั้ง'}
+  finally{syncBusy=false}}
+$('syncIn').addEventListener('input',()=>pasteSync($('syncIn').value));
+const FROM='github',OTHER='เวอร์ชัน claude.ai ';
+async function dropBill(id){bills=bills.filter(b=>b.id!==id);if(idbOk)await store('bills','readwrite',s=>s.delete(id)).catch(()=>{})}
+/* shortcut: copy everything first, then the link opens claude.ai */
+$('goClaude').onclick=()=>{try{navigator.clipboard.writeText(syncText()).then(()=>toast('คัดลอกยอดไว้แล้ว · ใน claude.ai กด รับยอดจากแอพไอคอน'),()=>{})}catch(_){}};
 /* ---------- plan + key ---------- */
 $('pStart').innerHTML=Array.from({length:28},(_,i)=>`<option value="${i+1}">วันที่ ${i+1}${i===0?' (ต้นเดือน)':''}</option>`).join('');
 $('planForm').addEventListener('input',planCalc);$('planForm').addEventListener('change',planCalc);
@@ -872,7 +926,7 @@ $('spMe').onclick=async()=>{const c=calc(cur),me=cur.people[0],amt=c.owe[me.id];
   try{await put(id,{type:'exp',amount:amt,cat:old?old.cat:'food',note:('หารบิล · '+(b.merchant||'กินกับเพื่อน')).slice(0,120),date:b.date||today(),pay:old?old.pay:(b.payer===me.id||PAYG[defPay()]==='bank'?defPay():'transfer'),createdAt:old?old.createdAt:Date.now(),billId:b.id});b.txId=id;saveBill(b);if(cur===b)drawRes();toast((old?'อัปเดต':'บันทึก')+'ส่วนของคุณ '+m2(amt)+' แล้ว')}catch(_){toast('บันทึกไม่สำเร็จ')}};
 $('spDel').onclick=()=>{$('spDelC').hidden=false};
 $('spDelN').onclick=()=>{$('spDelC').hidden=true};
-$('spDelY').onclick=async()=>{const b=cur;if(!b)return;bills=bills.filter(x=>x!==b);try{if(idbOk){await store('bills','readwrite',s=>s.delete(b.id));if(b.imgId&&!bills.some(x=>x.imgId===b.imgId)&&!txs.some(t=>t.imgId===b.imgId))await store('img','readwrite',s=>s.delete(b.imgId))}}catch(_){}cur=null;renderSplit();toast('ลบบิลแล้ว')};
+$('spDelY').onclick=async()=>{const b=cur;if(!b)return;bills=bills.filter(x=>x!==b);markGone('b',b.id);try{if(idbOk){await store('bills','readwrite',s=>s.delete(b.id));if(b.imgId&&!bills.some(x=>x.imgId===b.imgId)&&!txs.some(t=>t.imgId===b.imgId))await store('img','readwrite',s=>s.delete(b.imgId))}}catch(_){}cur=null;renderSplit();toast('ลบบิลแล้ว')};
 const BSCHEMA={type:'object',additionalProperties:false,required:['is_receipt','merchant','date','currency','items','total','confidence'],properties:{is_receipt:{type:'boolean'},merchant:{type:'string'},date:{type:'string'},currency:{type:'string'},items:{type:'array',items:{type:'object',additionalProperties:false,required:['name','qty','amount'],properties:{name:{type:'string'},qty:{type:'number'},amount:{type:'number'}}}},total:{type:'number'},confidence:{type:'string',enum:['high','low']}}};
 async function onBillFile(f){
   const b=cur;if(!b)return;const blob=await shrink(f),local=URL.createObjectURL(blob);
